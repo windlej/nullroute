@@ -1,0 +1,28 @@
+# FIXTURE cards: placeholder content, not curriculum.
+- id: card-net-default-gateway-001
+  fixture: true
+  concept: net-default-gateway
+  platform: any
+  type: recall
+  front: Fixture recall front for net-default-gateway.
+  back: Fixture recall back for net-default-gateway.
+  ref: ref-net-default-gateway
+
+- id: card-net-default-gateway-002
+  fixture: true
+  concept: net-default-gateway
+  platform: frr
+  type: predict-output
+  front: Fixture predict-output front for net-default-gateway.
+  back: Fixture predict-output back for net-default-gateway.
+
+- id: card-net-default-gateway-003
+  fixture: true
+  concept: net-default-gateway
+  platform: linux
+  type: troubleshoot
+  steps:
+    - prompt: Fixture step one prompt for net-default-gateway.
+      reveal: Fixture step one reveal.
+    - prompt: Fixture step two prompt.
+      reveal: Fixture step two reveal.

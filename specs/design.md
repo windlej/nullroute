@@ -70,7 +70,7 @@ The rest stays free by staying local. Tests run on your machine or in GitHub Act
 
 ## Data flow
 
-1. **Build:** `scripts/` validates `/content`, renders Markdown bodies to HTML, computes the force-directed layout, and emits `content.json` and `graph.json` (with node positions), each stamped with a content hash. Files for platforms not shipped (ios, junos, fortios) are validated and left out.
+1. **Build:** `scripts/` validates `/content`, renders Markdown bodies to HTML, computes the force-directed layout, and emits `content.json` and `graph.json` (with node positions), each stamped with a content hash, into `public/` (git-ignored; `npm run dev` and `npm run build` run the script first). Cards for platforms that are not shipped are left out with their views. Duplicate concept, card, and lab IDs fail the build. Files for platforms not shipped (ios, junos, fortios) are validated and left out.
 2. **Load:** `src/ui/state` loads the bundle through `src/content`, reads the progress database through `data`, and calls `core` to compute derived state (retrievability, mastery, health, outages). It writes outage raise and clear transitions and the daily snapshot (SCR-07) back through `data`.
 3. **Act:** reviews, lab runs, and teach-backs write to IndexedDB. Derived state recomputes and the views update.
 4. **Orphans:** if a content ID disappears, its progress is kept and flagged as orphaned instead of deleted (DAT-04).

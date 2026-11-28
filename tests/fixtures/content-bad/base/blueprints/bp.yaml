@@ -1,0 +1,4 @@
+id: bp-fixture
+title: Fixture blueprint
+items:
+  - { id: bp-1, title: Fixture item, weight: 1, tags: [fixture] }

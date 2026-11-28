@@ -1,0 +1,4 @@
+fixture: true
+domains:
+  - { id: routing, title: Routing, default_node_type: router }
+  - { id: linux-basics, title: Linux basics, default_node_type: host }

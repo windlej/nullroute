@@ -1,0 +1,28 @@
+# FIXTURE cards: placeholder content, not curriculum.
+- id: card-net-arp-001
+  fixture: true
+  concept: net-arp
+  platform: any
+  type: recall
+  front: Fixture recall front for net-arp.
+  back: Fixture recall back for net-arp.
+  ref: ref-net-arp
+
+- id: card-net-arp-002
+  fixture: true
+  concept: net-arp
+  platform: any
+  type: predict-output
+  front: Fixture predict-output front for net-arp.
+  back: Fixture predict-output back for net-arp.
+
+- id: card-net-arp-003
+  fixture: true
+  concept: net-arp
+  platform: linux
+  type: troubleshoot
+  steps:
+    - prompt: Fixture step one prompt for net-arp.
+      reveal: Fixture step one reveal.
+    - prompt: Fixture step two prompt.
+      reveal: Fixture step two reveal.

@@ -1,0 +1,29 @@
+fixture: true
+id: lab-fx
+title: Fixture lab
+stage: 1
+difficulty: 1
+est_minutes: 5
+concepts: [fx-a]
+platforms: [linux]
+references: []
+story: Fixture story.
+topology:
+  nodes:
+    - id: h1
+      type: host
+      os: linux
+      shell: true
+      interfaces:
+        - { name: eth0, ip: 10.0.0.2/24 }
+default_fault: f1
+fault_pool:
+  - id: f1
+    apply: { node: h1, remove_route: default }
+    question: { prompt: Fixture question, choices: [a, b], answer: 0 }
+    solution:
+      - { node: h1, run: 'ip route add default via 10.0.0.1' }
+objectives:
+  - { id: o1, kind: question, from_fault: true }
+hints:
+  - { level: 1, text: Fixture hint }

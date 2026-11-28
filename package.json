@@ -4,8 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "npm run lint:copy && npm run lint:style && npm run lint:tokens && vite build && node scripts/budget-check.ts",
+    "dev": "node scripts/build-content.ts && vite",
+    "build:content": "node scripts/build-content.ts",
+    "build": "npm run lint:copy && npm run lint:style && npm run lint:tokens && node scripts/build-content.ts --production && vite build && node scripts/budget-check.ts",
     "preview": "vite preview --port 4173 --strictPort",
     "lint": "eslint . --ignore-pattern 'tests/fixtures/lint/**'",
     "check": "svelte-check --tsconfig ./tsconfig.json",
@@ -31,5 +32,9 @@
     "typescript-eslint": "^8.74.0",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
   }
 }

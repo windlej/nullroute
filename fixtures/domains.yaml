@@ -1,0 +1,5 @@
+# FIXTURE: placeholder content for the platform build. Not curriculum.
+fixture: true
+domains:
+  - { id: addressing, title: Addressing, default_node_type: host }
+  - { id: routing, title: Routing, default_node_type: router }

@@ -1,0 +1,28 @@
+# FIXTURE cards: placeholder content, not curriculum.
+- id: card-net-ipv4-addressing-001
+  fixture: true
+  concept: net-ipv4-addressing
+  platform: any
+  type: recall
+  front: Fixture recall front for net-ipv4-addressing.
+  back: Fixture recall back for net-ipv4-addressing.
+  ref: ref-net-ipv4-addressing
+
+- id: card-net-ipv4-addressing-002
+  fixture: true
+  concept: net-ipv4-addressing
+  platform: any
+  type: predict-output
+  front: Fixture predict-output front for net-ipv4-addressing.
+  back: Fixture predict-output back for net-ipv4-addressing.
+
+- id: card-net-ipv4-addressing-003
+  fixture: true
+  concept: net-ipv4-addressing
+  platform: linux
+  type: troubleshoot
+  steps:
+    - prompt: Fixture step one prompt for net-ipv4-addressing.
+      reveal: Fixture step one reveal.
+    - prompt: Fixture step two prompt.
+      reveal: Fixture step two reveal.

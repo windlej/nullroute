@@ -1,0 +1,28 @@
+# FIXTURE cards: placeholder content, not curriculum.
+- id: card-net-icmp-ping-001
+  fixture: true
+  concept: net-icmp-ping
+  platform: any
+  type: recall
+  front: Fixture recall front for net-icmp-ping.
+  back: Fixture recall back for net-icmp-ping.
+  ref: ref-net-icmp-ping
+
+- id: card-net-icmp-ping-002
+  fixture: true
+  concept: net-icmp-ping
+  platform: any
+  type: predict-output
+  front: Fixture predict-output front for net-icmp-ping.
+  back: Fixture predict-output back for net-icmp-ping.
+
+- id: card-net-icmp-ping-003
+  fixture: true
+  concept: net-icmp-ping
+  platform: linux
+  type: troubleshoot
+  steps:
+    - prompt: Fixture step one prompt for net-icmp-ping.
+      reveal: Fixture step one reveal.
+    - prompt: Fixture step two prompt.
+      reveal: Fixture step two reveal.

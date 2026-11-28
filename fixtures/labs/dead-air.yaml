@@ -1,0 +1,113 @@
+# FIXTURE lab: placeholder content, not curriculum. The FRR commands below are
+# unverified until docs/pinned-versions.yaml exists and they are checked against that release.
+fixture: true
+id: lab-dead-air
+title: Dead Air
+stage: 1
+difficulty: 1
+est_minutes: 20
+concepts: [net-default-gateway, net-arp, net-ipv4-addressing]
+platforms: [linux, frr]
+references:
+  - key: rfc826
+    type: rfc
+    id: 826
+    title: An Ethernet Address Resolution Protocol
+    url: 'https://www.rfc-editor.org/rfc/rfc826'
+    role: reference
+    verified: 2026-11-27
+story: |
+  Fixture story. A workstation on 10.0.1.0/24 cannot reach the server at 10.0.2.20.
+topology:
+  nodes:
+    - id: ws1
+      type: host
+      os: linux
+      shell: true
+      interfaces:
+        - { name: eth0, ip: 10.0.1.50/24, link: sw1/swp1 }
+      routes:
+        - { dst: default, via: 10.0.1.1 }
+    - id: sw1
+      type: switch
+      os: linux
+      ports:
+        - { name: swp1 }
+        - { name: swp2 }
+    - id: gw
+      type: router
+      os: linux
+      routing: frr
+      hostname: gw1
+      shell: true
+      ip_forwarding: true
+      interfaces:
+        - { name: eth0, ip: 10.0.1.1/24, link: sw1/swp2, admin: up }
+        - { name: eth1, ip: 10.0.2.1/24, link: sw2/swp1, admin: up }
+    - id: sw2
+      type: switch
+      os: linux
+      ports:
+        - { name: swp1 }
+        - { name: swp2 }
+    - id: fs1
+      type: server
+      os: linux
+      interfaces:
+        - { name: eth0, ip: 10.0.2.20/24, link: sw2/swp2 }
+      routes:
+        - { dst: default, via: 10.0.2.1 }
+      services:
+        - { port: 445, proto: tcp, state: listening }
+default_fault: no-default-route
+fault_pool:
+  - id: no-default-route
+    apply: { node: ws1, remove_route: default }
+    question: { prompt: What fails first for ws1?, choices: [ARP for the server, Route lookup for 10.0.2.20, TCP handshake], answer: 1 }
+    solution:
+      - { node: ws1, run: 'ip route add default via 10.0.1.1' }
+  - id: wrong-gateway
+    apply: { node: ws1, set_route: { dst: default, via: 10.0.1.99 } }
+    question: { prompt: What fails first for ws1?, choices: [Route lookup, ARP for 10.0.1.99, TCP handshake], answer: 1 }
+    solution:
+      - { node: ws1, run: 'ip route del default' }
+      - { node: ws1, run: 'ip route add default via 10.0.1.1' }
+  - id: gw-iface-shutdown
+    apply: { node: gw, set_interface_admin: { name: eth1, admin: down } }
+    question: { prompt: Where does the packet die?, choices: [Route lookup on ws1, Route lookup on gw, ARP on ws1], answer: 1 }
+    solution:
+      - { node: gw, platform: frr, run: 'configure terminal' }
+      - { node: gw, platform: frr, run: 'interface eth1' }
+      - { node: gw, platform: frr, run: 'no shutdown' }
+  - id: gw-forwarding-off
+    apply: { node: gw, set_ip_forwarding: false }
+    question: { prompt: Where does the packet die?, choices: [Route lookup on ws1, Forwarding on gw, ARP on fs1], answer: 1 }
+    solution:
+      - { node: gw, platform: frr, run: 'configure terminal' }
+      - { node: gw, platform: frr, run: 'ip forwarding' }
+objectives:
+  - id: o1
+    kind: observation
+    text: Look at the routing table on ws1
+    assert: { event: command_run, node: ws1, platform: linux, command: ip route }
+  - id: o2
+    kind: observation
+    text: Look at the routing table on gw
+    assert: { event: command_run, node: gw, platform: frr, command: show ip route }
+  - id: o3
+    kind: question
+    from_fault: true
+  - id: o4
+    kind: state
+    text: ws1 can reach fs1
+    assert: { reachable: { from: ws1, to: 10.0.2.20, proto: icmp } }
+hints:
+  - { level: 1, text: Fixture hint one. }
+  - { level: 2, text: Fixture hint two. }
+  - { level: 3, text: Fixture hint three. }
+walkthrough: |
+  Fixture placeholder. The author writes the real walkthrough.
+rubric:
+  postmortem:
+    - Fixture rubric item one
+    - Fixture rubric item two

@@ -1,0 +1,28 @@
+# FIXTURE cards: placeholder content, not curriculum.
+- id: card-net-cidr-subnet-masks-001
+  fixture: true
+  concept: net-cidr-subnet-masks
+  platform: any
+  type: recall
+  front: Fixture recall front for net-cidr-subnet-masks.
+  back: Fixture recall back for net-cidr-subnet-masks.
+  ref: ref-net-cidr-subnet-masks
+
+- id: card-net-cidr-subnet-masks-002
+  fixture: true
+  concept: net-cidr-subnet-masks
+  platform: any
+  type: predict-output
+  front: Fixture predict-output front for net-cidr-subnet-masks.
+  back: Fixture predict-output back for net-cidr-subnet-masks.
+
+- id: card-net-cidr-subnet-masks-003
+  fixture: true
+  concept: net-cidr-subnet-masks
+  platform: linux
+  type: troubleshoot
+  steps:
+    - prompt: Fixture step one prompt for net-cidr-subnet-masks.
+      reveal: Fixture step one reveal.
+    - prompt: Fixture step two prompt.
+      reveal: Fixture step two reveal.

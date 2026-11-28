@@ -1,0 +1,19 @@
+- id: card-a-001
+  fixture: true
+  concept: fx-a
+  type: recall
+  front: Fixture front 1
+  back: Fixture back 1
+  ref: ref-fx-a
+- id: card-a-002
+  fixture: true
+  concept: fx-a
+  type: predict-output
+  front: Fixture front 2
+  back: Fixture back 2
+- id: card-a-003
+  fixture: true
+  concept: fx-a
+  type: recall
+  front: Fixture front 3
+  back: Fixture back 3

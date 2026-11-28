@@ -88,7 +88,7 @@ The body uses four H2 sections: **Show it** (for example `show ip route` in `vty
 
 ## References and documentation links
 
-Concepts, platform views, and labs can all carry references. Each reference has a `key`, type, title, https URL, role, and verified date. RFC entries add `id` and `section`. Vendor entries can add `release`. A placeholder entry adds `placeholder: true`.
+Concepts, platform views, and labs can all carry references. Each reference has a `key`, type, title, https URL, role, and verified date. RFC entries add `id` and `section`. Vendor entries can add `release`. A placeholder entry adds `placeholder: true`. An RFC entry can add `obsoleted_by`, the integer number of the RFC that replaces it (REF-07).
 
 - **primary:** the source your explanation rests on. A published concept needs at least one.
 - **reference:** lookups you expect to reuse, such as man pages, command references, and configuration guides.
