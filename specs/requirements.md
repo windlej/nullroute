@@ -1,120 +1,192 @@
 # Requirements
 
-Format: EARS style (“When X, the system shall Y”). Priority tags: **[MVP]** in the vertical slice, **[V1]** next, **[LATER]** parked. Each has an ID for traceability.
+Format: EARS style (“When X, the system shall Y”). Priority tags: **[MVP]** in the vertical slice, **[V1]** next, **[LATER]** parked. Each has an ID for traceability. A letter suffix (CNT-02a) marks one part of a split requirement. Citing the bare ID (CNT-02) means all of its parts.
+
+## Definitions
+
+- **Study day:** runs from the rollover hour to the next rollover hour, in local time. The rollover hour is a setting, default 04:00. The queue, burying, the streak, and daily snapshots all use it.
 
 ## Content (CNT)
 
 - **CNT-01 [MVP]** When the build runs, the system shall validate every concept, platform view, card, lab, plan template, and blueprint file against its schema and fail with the file path and field name for each error.
-- **CNT-02 [MVP]** The system shall reject prerequisite references to nonexistent concept IDs and shall report any cycle with its full path.
+- **CNT-02a [MVP]** When the build runs, the system shall fail on a prerequisite that names a nonexistent concept ID, reporting the file path and the ID.
+- **CNT-02b [MVP]** When the build runs, the system shall fail on a prerequisite cycle, reporting the full cycle path.
 - **CNT-03 [MVP]** The system shall reject any card or lab that references a nonexistent concept.
-- **CNT-04 [MVP]** The system shall keep user content in `/content` and sample content in `/fixtures`, and shall warn if a production build includes fixtures.
-- **CNT-05 [MVP]** Each concept shall have a status of draft, review, or published. A published concept shall have a why-it-matters section, a use-it, break-it, and fix-it section, at least three cards (one predict-output or troubleshoot), a rubric, and at least one primary reference (REF-02).
-- **CNT-06 [V1]** The authoring dashboard shall list counts by status, concepts missing cards, concepts missing rubrics, labs without a passing solution script, and references older than a configurable age.
+- **CNT-04a [MVP]** Authored content shall live in `/content` and placeholder content in `/fixtures`.
+- **CNT-04b [MVP]** When a production build bundles a file from `/fixtures` or a file with `fixture: true`, the build shall print a warning.
+- **CNT-05a [MVP]** A concept shall have a `status` of draft, review, or published.
+- **CNT-05b [MVP]** When the build runs, the system shall fail on a published concept that lacks any of: a `why_it_matters` field; the Use it, Break it, and Fix it sections; a rubric; at least three cards; at least one card of type predict-the-output or troubleshoot. The primary-reference rule is REF-02.
+- **CNT-06a [V1]** The authoring dashboard shall show concept counts by status.
+- **CNT-06b [V1]** The authoring dashboard shall list concepts with no cards.
+- **CNT-06c [V1]** The authoring dashboard shall list concepts with no rubric.
+- **CNT-06d [V1]** The authoring dashboard shall list labs with a pool fault whose solution script does not pass.
+- **CNT-06e [V1]** The authoring dashboard shall list references whose verified date is older than a configurable age.
 - **CNT-07 [V1]** In dev mode, saving a content file shall refresh the app without a full reload.
+- **CNT-08 [MVP]** The concept page shall show the concept's `why_it_matters`, its body sections rendered from Markdown, and each enabled platform view tagged with its platform.
 
 ## References (REF)
 
-- **REF-01 [MVP]** A concept, platform view, or lab may declare references, each with a type (rfc, standard, man, vendor, book, other), a title, an https URL, a role (primary, reference, further), and a verified date. The validator rejects non-https URLs. For type rfc it requires an RFC number that appears in the URL.
+- **REF-01a [MVP]** A concept, platform view, or lab may declare references. Each has a `key`, a `type` (rfc, standard, man, vendor, book, other), a `title`, a `url`, a `role` (primary, reference, further), and a `verified` date, plus optional `section` and `placeholder`.
+- **REF-01b [MVP]** The validator shall reject a reference URL that is not https.
+- **REF-01c [MVP]** For type rfc, the validator shall require an RFC number and shall reject a URL that does not contain `/rfc` followed by that number and then the end of the URL, `#`, or `.`.
+- **REF-01d [MVP]** The validator shall reject a reference `key` that repeats within a concept and its platform views.
 - **REF-02 [MVP]** A published concept shall have at least one primary reference.
-- **REF-03 [MVP]** Concept pages, platform views, and lab pages shall show a References panel grouped by role. Each entry shows a type badge, title, section, and verified date. Links open in a new tab with `noopener noreferrer`.
-- **REF-04 [MVP]** A card may point to one of its concept’s references. After the answer is revealed, the card shows a Source link to it.
+- **REF-03a [MVP]** The concept page shall show one References panel, grouped by role, that merges the concept’s references with those of each enabled platform view. Each platform view entry is tagged with its platform.
+- **REF-03b [MVP]** The lab page shall show the lab’s references in a panel grouped by role.
+- **REF-03c [MVP]** Each References panel entry shall show a type badge, the title, the `section` when present, and the verified date.
+- **REF-03d [MVP]** Reference links shall open in a new tab with `rel="noopener noreferrer"`.
+- **REF-04a [MVP]** When the build runs, the system shall fail on a card `ref` that matches no reference `key` in its concept or that concept’s platform views.
+- **REF-04b [MVP]** After the answer is revealed, a card with a `ref` shall show a Source link to that reference.
 - **REF-05 [MVP]** The app stores link metadata only. It does not fetch or cache documentation text, and it makes no request to documentation sites except when the user opens a link (DAT-03).
-- **REF-06 [V1]** `npm run check-links` reports unreachable URLs and references older than a configurable age. It is a separate script, never part of the default build and never run in the browser.
-- **REF-07 [V1]** An RFC reference may record `obsoleted_by`. The validator warns when a primary reference is obsoleted.
+- **REF-06a [V1]** `npm run check-links` shall report URLs that do not respond.
+- **REF-06b [V1]** `npm run check-links` shall report references whose verified date is older than a configurable age.
+- **REF-06c [V1]** Neither `npm run build` nor the app shall run the link checker.
+- **REF-07 [V1]** An RFC reference may record `obsoleted_by`. When the build runs, the validator shall warn, without failing, when a primary reference is obsoleted.
 - **REF-08 [V1]** A vendor reference may carry a `release` so the Source link names the software release it documents.
 
 ## Platforms (PLT)
 
-- **PLT-01 [MVP]** Concepts shall be vendor-neutral. Commands, output, and quirks for a platform live in that platform’s view file for the concept.
-- **PLT-02 [MVP]** The platform enum shall be linux, ios, junos, fortios. A setting names the enabled platforms (initial build: linux, ios). Files for disabled platforms validate but are not loaded into the app.
-- **PLT-03 [MVP]** Each lab node shall declare an `os`. The simulator shall select the matching platform driver.
-- **PLT-04 [MVP]** The IOS driver shall implement CLI modes (user EXEC, privileged EXEC, global configuration, interface configuration) with the correct prompt for each, unambiguous command abbreviations, and IOS error messages for incomplete, ambiguous, and invalid input.
-- **PLT-05 [MVP]** The IOS driver shall keep running and startup configuration separately. A reload shall restore the startup configuration. A state objective may target either.
-- **PLT-06 [MVP]** Cards shall carry a `platform` (default any). The review queue and map shall respect the enabled platforms.
-- **PLT-07 [LATER]** Junos driver: hierarchical configuration, candidate and committed states, `commit`, `show | compare`, `rollback`.
-- **PLT-08 [LATER]** FortiOS driver: `config`, `edit`, `next`, `end` tree navigation and firewall policy objects.
+- **PLT-01 [MVP]** The concept schema shall have no fields for commands, output, or platform quirks. Those fields exist only in the platform view schema, so a concept file that carries them fails validation.
+- **PLT-02a [MVP]** The platform enum shall be linux, frr, ios, junos, fortios.
+- **PLT-02b [MVP]** Files for ios, junos, and fortios shall validate and be left out of the content bundle.
+- **PLT-02c [MVP]** A setting shall list the enabled platforms, chosen from the shipped platforms (linux, frr). The default enables both.
+- **PLT-03a [MVP]** The validator shall reject a lab node without an `os`.
+- **PLT-03b [MVP]** A lab node may declare `routing: frr`.
+- **PLT-03c [MVP]** The simulator shall run a node’s shell through the Linux driver and, on a node with `routing: frr`, hand input to the FRR driver after `vtysh` until it exits.
+- **PLT-04a [MVP]** The FRR driver shall implement the exec, global configuration, and interface configuration modes of the pinned FRR release, with that release’s prompt for each.
+- **PLT-04b [MVP]** The FRR driver shall accept unambiguous command abbreviations, matched against the full keyword tree of each mode.
+- **PLT-04c [MVP]** The FRR driver shall print the pinned release’s messages for unknown, incomplete, and ambiguous input, as recorded in golden files.
+- **PLT-05a [V1]** The FRR driver shall keep the running and saved configurations separately.
+- **PLT-05b [V1]** `write memory` shall save the running configuration.
+- **PLT-05c [V1]** Restarting FRR (`systemctl restart frr`) shall restore the saved configuration.
+- **PLT-05d [V1]** A state objective may target the running or the saved configuration.
+- **PLT-06a [MVP]** A card shall carry a `platform`, default any.
+- **PLT-06b [MVP]** The review queue and due counts shall leave out cards whose platform is disabled.
+- **PLT-06c [MVP]** Cards whose platform is disabled shall be left out of R, R_seen, and M, as suspended cards are. Concept nodes stay on the map.
+- **PLT-07 [LATER]** Cisco IOS driver (IOSv): user EXEC, privileged EXEC, global and interface configuration modes with their prompts, abbreviations, IOS error messages, running and startup configuration, and `reload`.
+- **PLT-08 [LATER]** Junos driver: hierarchical configuration, candidate and committed states, `commit`, `show | compare`, `rollback`.
+- **PLT-09 [LATER]** FortiOS driver: `config`, `edit`, `next`, `end` tree navigation and firewall policy objects.
 
 ## Spaced repetition (SRS)
 
 - **SRS-01 [MVP]** The system shall schedule cards with FSRS (ts-fsrs). A rating of Again, Hard, Good, or Easy shall update due date, stability, and difficulty.
-- **SRS-02 [MVP]** The daily queue shall present due reviews first, then new cards up to a configurable cap (default 10 new, 100 reviews).
+- **SRS-02 [MVP]** The queue for the current study day shall present at most N due reviews (default 100), then at most M new cards (default 10). Both caps are configurable.
 - **SRS-03 [MVP]** The queue shall not show more than three consecutive cards from one concept unless the user filtered to that concept.
-- **SRS-04 [MVP]** Each review shall record timestamp, rating, response time, and optional pre-answer confidence.
+- **SRS-04 [MVP]** Each review shall store its timestamp, its rating, the response time in milliseconds from card shown to rating chosen, and the pre-answer confidence (1 to 5) or null.
 - **SRS-05 [MVP]** The system shall support card types: recall, predict-the-output, and troubleshoot (multi-step reveal).
-- **SRS-06 [V1]** The user shall be able to suspend or bury a card.
-- **SRS-07 [V1]** When a card lapses a configurable number of times (default 8), the system shall flag it as a leech and prompt the user to rewrite it.
+- **SRS-06a [V1]** The user shall be able to suspend a card. A suspended card leaves the queue and R until it is unsuspended.
+- **SRS-06b [V1]** The user shall be able to bury a card. A buried card leaves the queue until the next study day.
+- **SRS-07a [V1]** When a card lapses a configurable number of times (default 8), the system shall flag it as a leech.
+- **SRS-07b [V1]** A card flagged as a leech shall show a prompt to rewrite it.
 
 ## Labs (LAB)
 
 - **LAB-01 [MVP]** A lab shall be one declarative file defining topology, faults, story, ordered objectives, hints, and a solution (see `content-schema.md`).
 - **LAB-02 [MVP]** The simulator shall execute only commands on the documented supported list. Anything else shall print an explicit “not simulated” message naming the command.
-- **LAB-03 [MVP]** Objectives shall be graded by predicates over simulated state or runtime events, not by matching typed text.
-- **LAB-04 [MVP]** The user shall be able to reset a lab to its starting state at any time.
-- **LAB-05 [MVP]** Labs shall offer a three-level hint ladder. Each hint used reduces the lab score by a configured amount but never blocks completion.
-- **LAB-06 [MVP]** Every lab shall ship a solution script. CI shall replay it against the simulator and assert that all objectives pass.
-- **LAB-07 [MVP]** The lab runtime shall sit behind a `LabRuntime` interface so a real VM runtime can replace it later.
-- **LAB-08 [MVP]** The lab view shall show the topology in 3D and 2D, and shall animate packets when ping, traceroute, or curl run.
-- **LAB-09 [V1]** After completing a lab, the user shall be prompted for a postmortem (cause, evidence, fix, prevention) and shall self-score it against the lab’s rubric.
+- **LAB-03 [MVP]** Objectives shall be graded by predicates over simulated state, by runtime events, or by a multiple-choice answer key, never by matching typed text.
+- **LAB-04 [MVP]** The user shall be able to reset a lab at any time to its starting state: the healthy topology with the active fault applied.
+- **LAB-05a [MVP]** Each lab shall offer three hint levels, revealed in order.
+- **LAB-05b [MVP]** Each hint used shall lower the lab score as defined in `scoring.md`.
+- **LAB-05c [MVP]** Using hints shall never block completion.
+- **LAB-06a [MVP]** Each fault in a lab’s pool shall ship a solution script.
+- **LAB-06b [MVP]** CI shall replay each solution script against its fault and assert that all objectives pass.
+- **LAB-07 [MVP]** The lab UI and the scene shall reach the simulator only through the `LabRuntime` interface in `design.md`. A lint rule shall enforce it.
+- **LAB-08a [MVP]** The lab view shall show the topology in 3D.
+- **LAB-08b [MVP]** The lab view shall show the topology in 2D.
+- **LAB-08c [MVP]** When ping runs, the lab view shall animate each hop.
+- **LAB-09a [V1]** After completing a lab, the user shall be prompted for a postmortem (cause, evidence, fix, prevention).
+- **LAB-09b [V1]** The user shall self-score the postmortem against the lab’s rubric, and the score shall be stored.
 - **LAB-10 [V1]** Sabotage mode shall pick faults from the lab’s fault pool using a seed, display the seed, and replay identically from the same seed.
-- **LAB-11 [V1]** The system shall store and allow export of each lab session’s command transcript.
+- **LAB-11a [V1]** The system shall store each lab session’s command transcript, recording the time, node, driver (linux or frr), and command for each line.
+- **LAB-11b [V1]** Lab transcripts shall be included in the progress export (DAT-02a).
+- **LAB-12 [V1]** The lab view shall animate packets when traceroute or curl run.
 
 ## Scoring (SCR)
 
 - **SCR-01 [MVP]** Concept mastery shall be a weighted blend of retrievability, lab score, and teach-back score, with weights configurable (see `scoring.md`).
 - **SCR-02 [MVP]** Viewing or reading shall never change mastery.
-- **SCR-03 [MVP]** For each concept, the user shall write an explanation in their own words and self-score against the author’s rubric checklist. Scores shall be stored with timestamps.
-- **SCR-04 [MVP]** The dashboard shall show mastery per domain, the ten weakest concepts, streak, and a retention trend.
+- **SCR-03a [MVP]** For a concept with a rubric, the system shall let the user enter an explanation before the rubric is shown.
+- **SCR-03b [MVP]** After the explanation is entered, the system shall show the rubric and let the user tick key points and misconceptions.
+- **SCR-03c [MVP]** The system shall store the explanation text, the ticks, the score defined in `scoring.md`, and a timestamp.
+- **SCR-04a [MVP]** The dashboard shall show mastery per domain.
+- **SCR-04b [MVP]** The dashboard shall show the ten weakest concepts.
+- **SCR-04c [MVP]** The dashboard shall show the streak: the number of consecutive study days, ending with the current or the previous study day, that each have at least one review.
 - **SCR-05 [V1]** The system shall show a calibration view comparing pre-answer confidence to actual accuracy.
-- **SCR-06 [V1]** The system shall compute readiness against user-defined blueprints, showing coverage and retention separately.
-- **SCR-07 [V1]** The system shall store a daily mastery snapshot for trend charts.
+- **SCR-06a [V1]** The system shall compute readiness against user-defined blueprints as defined in `scoring.md`.
+- **SCR-06b [V1]** Blueprint readiness shall show coverage beside it, never merged into it.
+- **SCR-06c [V1]** Blueprint readiness shall show retention beside it, never merged into it.
+- **SCR-07 [V1]** On the first app load of a study day, the system shall store one mastery snapshot per concept. Missed days are not backfilled.
+- **SCR-08 [V1]** The dashboard shall show a retention trend from the daily snapshots.
 
 ## Study plans (PLN)
 
-- **PLN-01 [V1]** The user shall be able to take a diagnostic built from authored cards in chosen tracks, producing starting mastery estimates.
+- **PLN-01 [V1]** The user shall be able to take a diagnostic built from authored cards in chosen tracks. Each diagnostic answer shall be recorded as that card’s first review (SRS-01), so starting mastery comes from retrieval only.
 - **PLN-02 [V1]** The plan builder shall accept goal, tracks, weekly hours, and an optional deadline.
-- **PLN-03 [V1]** The generated plan shall respect prerequisite order and shall explain, per item, why it is included.
-- **PLN-04 [V1]** The plan shall reserve weekly time for reviews and shall schedule teach-back one to two days after a concept is first studied.
-- **PLN-05 [V1]** When the user falls behind, the system shall offer to extend the deadline, trim stretch items, or raise weekly hours, and shall never silently drop items.
-- **PLN-06 [V1]** Plans shall be plain YAML that the user can hand-edit and export.
+- **PLN-03a [V1]** The generated plan shall respect prerequisite order.
+- **PLN-03b [V1]** The generated plan shall state, per item, why it is included.
+- **PLN-04a [V1]** The plan shall reserve weekly time for reviews.
+- **PLN-04b [V1]** The plan shall schedule teach-back one to two days after a concept is first studied.
+- **PLN-05 [V1]** When a plan week ends with scheduled items not done, the system shall offer to extend the deadline, trim stretch items, or raise weekly hours, and shall never drop an item unless the user chooses to.
+- **PLN-06a [V1]** Plans shall export as plain YAML.
+- **PLN-06b [V1]** A hand-edited plan YAML file shall import. An invalid file shall fail with the file and field name.
 
 ## Map and interface (MAP, STY, A11Y)
 
 - **MAP-01 [MVP]** The 3D view shall render concepts and prerequisites with the health states in `visual-identity.md`.
 - **MAP-02 [MVP]** The 2D list or table view shall expose the same data as the 3D view, including health, mastery, and due counts.
 - **MAP-03 [MVP]** The map shall support three zoom levels: all domains, one domain, one concept.
-- **MAP-04 [MVP]** When retrievability crosses the outage threshold, the system shall raise an outage listed in an Outages panel. Selecting it shall start a scoped review or open the linked lab.
-- **MAP-05 [MVP]** The 3D bundle shall load lazily, after the 2D view is usable.
-- **MAP-06 [V1]** The 3D view shall hold 60 fps with 300 nodes on a mid-range laptop.
-- **STY-01 [MVP]** The system shall provide the intensity dial (0 Plain, 1 Print, 2 Static).
+- **MAP-04a [MVP]** When a link or node meets the raise conditions in `scoring.md`, the system shall raise an outage, and it shall clear the outage on the clear conditions there.
+- **MAP-04b [MVP]** An Outages panel shall list active outages sorted by blast radius.
+- **MAP-04c [MVP]** Each outage shall offer the fix paths in `scoring.md`: review the concept’s due cards, run its lab, or redo its teach-back.
+- **MAP-05 [MVP]** three.js and the scene code shall ship in a separate chunk that is requested only after the 2D view has rendered.
+- **MAP-07 [MVP]** The 3D view shall show each concept node's type as a mesh shape, taken from its domain's `default_node_type`.
+- **MAP-06 [V1]** The 3D view shall render 300 nodes with a 95th-percentile frame time of 16.7 ms or less on the target machine named in `design.md`.
+- **STY-01 [MVP]** The system shall provide the intensity dial (0 Plain, 1 Print, 2 Static), defaulting to 1 Print.
 - **STY-02 [MVP]** The system shall provide a plain-labels toggle that swaps themed names for plain ones.
-- **STY-03 [MVP]** The UI and the 3D scene shall render with flat fills only: no gradients, no blur or glow, no bloom, and no fog. Depth comes from outlines, hard offset shadows, and patterns.
-- **STY-04 [MVP]** The default theme shall be light, using the color tokens in `visual-identity.md`. The palette shall contain no green.
-- **STY-05 [MVP]** A style lint shall fail the build on gradient functions, blur in `box-shadow`, `text-shadow`, or `filter`, and `backdrop-filter` in app CSS.
-- **STY-06 [MVP]** Ticker and band elements shall show live values only (due, outages, blast radius, streak), shall pause on hover and focus, and shall render static under reduced motion.
-- **A11Y-01 [MVP]** Every feature reachable in 3D shall be reachable by keyboard and screen reader through the 2D view.
-- **A11Y-02 [MVP]** When the OS prefers reduced motion, the system shall disable flicker, glitch, jitter, scrolling tickers, idle camera drift, and packet animation, replacing them with static state indicators.
+- **STY-03a [MVP]** App CSS shall use flat fills only: no gradients, no blur, and no glow (enforced by STY-05).
+- **STY-03b [MVP]** The 3D scene shall use no fog, no post-processing passes, and flat materials only.
+- **STY-04a [MVP]** The default theme shall be light, using the color tokens in `visual-identity.md`.
+- **STY-04b [MVP]** No color token may have a hue from 75 to 165 degrees with saturation above 15 percent.
+- **STY-05 [MVP]** A style lint shall fail the build on gradient functions, blur in `box-shadow`, `text-shadow`, or `filter`, and `backdrop-filter` in app CSS, and on any `<style>` block in a `.svelte` file (all app CSS lives in `src/styles/`).
+- **STY-06a [MVP]** Ticker and band elements shall show live values only (due, outages, blast radius, streak).
+- **STY-06b [MVP]** Ticker and band elements shall pause on hover and on focus.
+- **STY-06c [MVP]** Under reduced motion, ticker and band elements shall render static.
+- **A11Y-01 [MVP]** Each action in the 3D action list in `design.md` shall have a 2D equivalent that works by keyboard alone and has an accessible name.
+- **A11Y-02 [MVP]** When the OS prefers reduced motion, the system shall disable flicker, glitch, jitter, scrolling tickers, the Aging blink, the Down shake, and packet animation, replacing them with static state indicators.
 - **A11Y-03 [MVP]** No element shall flash more than three times per second.
 - **A11Y-04 [MVP]** Health shall never be conveyed by color alone.
 
 ## Voice and information design (VOX)
 
-- **VOX-01 [MVP]** The app shall open directly on the Grid, or on the last view used. It shall have no landing page, hero banner, or welcome modal.
-- **VOX-02 [MVP]** UI strings shall contain no greetings, exclamation marks, emoji, congratulations, or filler openers.
-- **VOX-03 [MVP]** An empty state shall say what is empty and offer the one action that fills it.
-- **VOX-04 [MVP]** An error shall state what failed, where, and how to fix it.
-- **VOX-05 [MVP]** All app strings shall live in one strings file with themed and plain variants. A lint step shall fail the build on exclamation marks and on a configurable banned-word list (defaults: hello, welcome, awesome, amazing, journey, unlock, supercharge, seamless, dive in, let’s).
-- **VOX-06 [MVP]** Themed terms shall name things only. Instructions and error messages shall use plain terms.
-- **VOX-07 [MVP]** Emphasis in the map shall scale with need for attention. Healthy and current items render at the lowest emphasis.
-- **VOX-08 [MVP]** Status shall be shown as values with units or timestamps rather than qualitative wording.
-- **VOX-09 [V1]** A content style check shall warn, not fail, on filler openers and padding patterns in authored content.
+- **VOX-01a [MVP]** The app shall open on the last view used, or on the Grid when there is none.
+- **VOX-01b [MVP]** The app shall have no landing page, hero banner, or welcome modal.
+- **VOX-02 [MVP]** UI strings shall pass the copy lint in VOX-05b.
+- **VOX-03 [MVP]** Each empty-state string shall say what is empty and have a paired action string for the one action that fills it. A strings-file test shall fail when the pair is missing.
+- **VOX-04 [MVP]** Each error string shall have three parts: what failed, where, and how to fix it. A strings-file test shall fail when a part is missing.
+- **VOX-05a [MVP]** All app strings shall live in one strings file with themed and plain variants. Simulator output, including the LAB-02 not-simulated message, is exempt and lives with the simulator.
+- **VOX-05b [MVP]** A lint step shall fail the build on exclamation marks, on emoji (Unicode Extended_Pictographic), and on a configurable banned-word list (defaults: hello, welcome, awesome, amazing, journey, unlock, supercharge, seamless, dive in, let’s, congratulations).
+- **VOX-05c [MVP]** The copy lint shall not apply to simulator output.
+- **VOX-06 [MVP]** A string of kind instruction or error shall have identical themed and plain variants. A strings-file test shall enforce it.
+- **VOX-07 [MVP]** Map emphasis shall rise in this order: Healthy, Locked, Unseen, Aging, Down, in outage. Healthy items render as an outline only and stay still.
+- **VOX-08 [MVP]** Every status readout (due, outages, blast radius, streak, next due, mastery) shall show a number with a unit, or a timestamp. A health state name may accompany the number but never replace it.
+- **VOX-09 [V1]** A content style check shall warn, without failing, on phrases from a configurable warn-list in authored content.
 
 ## Data (DAT) and quality (NFR)
 
 - **DAT-01 [MVP]** Progress shall persist in IndexedDB and survive reload.
-- **DAT-02 [MVP]** The user shall be able to export and import all progress as versioned JSON. Import shall run migrations when the version is older.
+- **DAT-02a [MVP]** The user shall be able to export all progress as versioned JSON.
+- **DAT-02b [MVP]** The user shall be able to import a progress export.
+- **DAT-02c [MVP]** When an imported export has an older version, import shall run migrations.
+- **DAT-02d [MVP]** The export shall record the content hash of the bundle it was made against.
 - **DAT-03 [MVP]** The app shall make no network requests carrying user data.
-- **NFR-01 [MVP]** Core modules (SRS, scoring, planner, simulator) shall have unit tests and no imports from UI or scene code.
+- **DAT-04 [MVP]** When a content ID with stored progress no longer exists in the bundle, the system shall keep that progress and flag it as orphaned.
+- **NFR-01a [MVP]** Each core module (SRS, scoring, planner, simulator) shall have a unit test file.
+- **NFR-01b [MVP]** `src/core` shall import nothing from `ui`, `scene`, or `data`, and shall use no DOM or three.js APIs. A lint rule shall enforce it.
 - **NFR-02 [V1]** Playwright shall cover at least: review a card and see health change, complete a lab objective, export then import progress.
-- **NFR-03 [MVP]** The site shall build to static files deployable to Cloudflare Pages on the free plan, with GitHub Pages as the fallback.
-- **NFR-04 [MVP]** The production deploy shall stay within the Cloudflare Pages free plan: at most 20,000 files, no file over 25 MiB, and a build under 20 minutes. A CI check shall fail when the output reaches 90 percent of the file-count or file-size limit.
-- **NFR-05 [MVP]** Building, testing, deploying, and using the site shall require no paid service, API key, Worker, or server.
+- **NFR-03a [MVP]** The site shall build to static files.
+- **NFR-03b [MVP]** Cloudflare Pages (free plan) shall build and deploy the site from main through its Git integration.
+- **NFR-03c [MVP]** Preview deployments shall be off.
+- **NFR-04a [MVP]** The production deploy shall stay within the Cloudflare Pages free plan: at most 20,000 files, no file over 25 MiB, and a build under 20 minutes.
+- **NFR-04b [MVP]** `npm run build` shall fail when the output reaches 90 percent of the file-count or file-size limit, so the check runs in CI and in the Pages build.
+- **NFR-05a [MVP]** Building, testing, deploying, and using the site shall require no paid service, API key, Worker, Function, or server.
+- **NFR-05b [MVP]** CI shall hold no secrets.

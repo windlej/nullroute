@@ -1,0 +1,27 @@
+:root {
+  --paper: #EEE8D8;
+  --card: #F7F3E8;
+  --ink: #15130F;
+  --ink-mid: #5A554A;
+  --rule: #CFC7B1;
+  --cobalt: #2A3BFF;
+  --marigold: #FFB800;
+  --vermilion: #FF3B1F;
+  --stone: #A59F8F;
+
+  --outline: 2px solid var(--ink);
+  --shadow-hard: 4px 4px 0 var(--ink);
+
+  --font-display: 'NR Pixel Display', monospace;
+  --font-body: 'Archivo', system-ui, sans-serif;
+  --font-code: 'JetBrains Mono', ui-monospace, monospace;
+
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+}

@@ -1,0 +1,35 @@
+{
+  "name": "nullroute",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run lint:copy && npm run lint:style && npm run lint:tokens && vite build && node scripts/budget-check.ts",
+    "preview": "vite preview --port 4173 --strictPort",
+    "lint": "eslint . --ignore-pattern 'tests/fixtures/lint/**'",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run",
+    "e2e": "npm run build && playwright test",
+    "lint:copy": "node scripts/copy-lint.ts",
+    "lint:style": "stylelint 'src/**/*.css' && node scripts/no-style-blocks.ts",
+    "lint:core-tests": "node scripts/core-test-files-check.ts",
+    "lint:tokens": "node scripts/token-hue-check.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.2",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "eslint-plugin-svelte": "^3.24.1",
+    "globals": "^17.14.0",
+    "stylelint": "^18.1.0",
+    "svelte": "^5.59.2",
+    "svelte-check": "^4.7.8",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}

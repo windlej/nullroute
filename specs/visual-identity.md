@@ -14,13 +14,17 @@ Reference images live in `reference/`. See `reference/README.md` for what to tak
 
 ## Intensity dial (a core feature, not decoration)
 
-A three-position setting controls how loud the style gets.
+A three-position setting controls how loud the style gets. The default is 1 Print.
 
-- **0 Plain:** flat light theme, outlines, state hatching only. No grain, no ornaments, no motion.
+- **0 Plain:** flat light theme, outlines, state hatching only. No grain, no ornaments, no motion, including the Aging blink and Down shake.
 - **1 Print:** hard offset shadows, window frames, dither patches, concentric-ring ornaments, ticker bands (static).
 - **2 Static:** adds fine grain, stepped jitter animation, scrolling tickers, and two-frame glitch cuts between views (displacement, no blur).
 
-Reduced-motion preference stops tickers, jitter, and glitch at every level.
+Reduced-motion preference stops tickers, jitter, glitch, the Aging blink, and the Down shake at every level.
+
+The status count strip (due, outages, blast radius, streak) shows at every level. From Print up it is styled as a pill band.
+
+The 2 px ink outline and the state marks (pip, X, sparkle, hatch) show at every level. Marigold, vermilion, and stone fills fall below 3:1 against paper on their own, so they never carry state alone.
 
 ## Color tokens
 
@@ -36,11 +40,11 @@ Reduced-motion preference stops tickers, jitter, and glitch at every level.
 | `--vermilion` | `#FF3B1F` | down, error |
 | `--stone` | `#A59F8F` | locked, inactive |
 
-All fills are solid. Verify contrast with a checker: 4.5:1 for body text, 3:1 for UI components and graphics. Cobalt marks interaction only, never state.
+All fills are solid. Verify contrast with a checker: 4.5:1 for body text, 3:1 for UI components and graphics. Cobalt marks interaction only, never state. No-green rule: no token may have a hue from 75 to 165 degrees with saturation above 15 percent (STY-04).
 
 ## Type
 
-- **Display:** a wide, heavy, squared face for the wordmark and section titles, set very large. Candidates (all OFL): Rubik Mono One, Unbounded, Dela Gothic One. Pick one at T02 by comparing three sizes.
+- **Display:** Press Start 2P (OFL), a pixel face, for the wordmark and section titles, set very large (CL-055). Rubik Mono One, Unbounded, and Dela Gothic One are dropped.
 - **Labels and tickers:** a pixel face for short labels. Candidates: Silkscreen, Pixelify Sans. At least 12 px, never for sentences.
 - **Body:** Archivo. **Code and terminal:** JetBrains Mono.
 - Optional: a blackletter face (Pirata One) for the wordmark only.
@@ -53,7 +57,7 @@ All fills are solid. Verify contrast with a checker: 4.5:1 for body text, 3:1 fo
 - **Hard offset shadows:** a solid ink copy offset 4 px right and down, zero blur.
 - **Retro window frames:** title bar with a label and three square buttons, flat fill, heavy outline.
 - **Dither and checker patches** (8 px pixel checker) as fills for count bars and badges.
-- **Concentric line art:** rings around a node, one ring per due card, so the ornament carries data.
+- **Concentric line art:** rings around a node, one ring per due card up to 8, with a count label past 8, so the ornament carries data.
 - **Four-point sparkle** glyph marks unseen or new items.
 - **Wireframe mesh** for the 3D floor.
 - **Sticker labels** for status, such as an original EXPLICIT PACKETS tag on labs that use raw captures.
@@ -63,10 +67,10 @@ All fills are solid. Verify contrast with a checker: 4.5:1 for body text, 3:1 fo
 
 - Paper-colored background, thin ink wireframe floor, no fog.
 - Nodes are flat-shaded low-poly objects with an ink outline (inverted-hull on instanced meshes). Shape by type: router, switch, host, server, firewall.
-- State is shown by fill and hatch pattern. Animation is stepped (2 to 4 steps per second), never eased.
+- State is shown by fill and hatch pattern. Mastery is shown only through the discrete health states, never as a continuous color scale. Animation is stepped (2 to 3 steps per second), never eased.
 - Links are thin ink lines. Packets are small ink octahedra.
 - Domain clusters are outlined wire cages, like racks. Stage sets height.
-- Idle camera drift stops when the user interacts or reduced motion is on.
+- The camera moves only on user input. There is no idle drift.
 - No post-processing.
 
 ## Health states (never color alone)
@@ -76,8 +80,8 @@ All fills are solid. Verify contrast with a checker: 4.5:1 for body text, 3:1 fo
 | Healthy | none, ink outline, solid ink pip | still | solid thin line |
 | Aging | marigold with diagonal hatch, half pip | slow two-step blink | dashed line |
 | Down | solid vermilion, X mark | stepped 2 px shake | broken line with a gap and a four-point spark |
-| Locked | stone hatch | dotted outline | dotted thin line |
-| Unseen | none, dashed outline, sparkle | still | none yet |
+| Locked | stone hatch | dotted outline | dotted thin line (drawn when the dependent node is Locked) |
+| Unseen | none, dashed outline, sparkle | still | thin dotted stone line |
 
 Each state also has a distinct shape marker and a text label in the 2D view.
 
@@ -90,6 +94,7 @@ Off by default. Never autoplays. If built later: short UI clicks and one low buz
 The 3D scene is the interface, not a backdrop. State, priority, and history are encoded in form, pattern, and motion. Text only names things and gives numbers.
 
 - **Quiet when fine, loud when broken.** Healthy, current nodes and links render as plain outlines and stay still. Fill, motion, and size scale with how much attention something needs. A healthy map looks nearly empty.
+- **Emphasis order (VOX-07),** lowest to highest: Healthy, Locked, Unseen, Aging, Down, in outage. Locked sits below Unseen because nothing can be done about it yet. In outage is Down plus the spark glyph and rings, ranked by blast radius.
 - **Every visible element carries data.** The wireframe floor and the paper are the only purely decorative parts, and they contain no text.
 - **Position means something.** Domain sets the cluster, stage sets the height, and prerequisites set the links. Nothing is placed for looks.
 - **Home has no sentences.** The first screen is the Grid, a status ticker band with counts (due, outages, streak), and one primary action labeled with a number, such as Review 23. No hero banner and no welcome text.
@@ -102,4 +107,4 @@ The 3D scene is the interface, not a backdrop. State, priority, and history are 
 - Empty states say what is empty and the one action that fills it.
 - Errors say what failed, where (file and field, or command and node), and how to fix it.
 - Themed terms (Grid, Pit, Outage) name things. Instructions and error messages use the plain terms.
-- A build-time check enforces this on app strings (VOX-05).
+- A build-time check enforces this on app strings (VOX-05). Simulator output is exempt, because real command output can contain `!`.

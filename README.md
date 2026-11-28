@@ -37,7 +37,7 @@ Using Claude Projects instead of Claude Code: put `CLAUDE.md` in the project ins
 
 ## Deploy
 
-Target is Cloudflare Pages, free plan. Connect the repo, build command `npm run build`, output directory `dist`. Do this after the vertical slice works (task T56). Free-plan limits and the CI budget check are in `specs/design.md`.
+Target is Cloudflare Pages, free plan. Connect the repo, build command `npm run build`, output directory `dist`. Do this in group A of the vertical slice (task T56a). Free-plan limits and the CI budget check are in `specs/design.md`.
 
 ## What you write
 

@@ -23,23 +23,25 @@ Concepts are vendor-neutral. Platform-specific commands, output, and quirks live
 
 | Platform | Role in labs | Status |
 | --- | --- | --- |
-| Linux | Hosts and servers | Initial build |
-| Cisco IOS | Routers and switches | Initial build |
+| Linux (Debian 13) | Hosts, servers, and switches (Linux bridges) | Initial build |
+| FRR on Debian 13 | Routers, configured through `vtysh` | Initial build |
+| Cisco IOS (IOSv) | Routers and switches | Roadmap |
 | Juniper Junos OS | Routers, switches, firewalls | Roadmap |
 | Fortinet FortiOS | Firewalls | Roadmap |
 
-The schema accepts all four platform names from day one, so you can draft Junos or FortiOS views early. The app hides any platform that is not enabled.
+The schema accepts all five platform names from day one, so you can draft IOS, Junos, or FortiOS views early. They validate but are not shipped in the app until their platform is built.
 
-**Differences the design must absorb.** IOS uses CLI modes and keeps separate running and startup configuration. Junos edits a candidate configuration and applies it with a commit. FortiOS uses nested config trees that apply immediately. The shared network model stays platform-neutral, and each driver supplies syntax, prompts, and config lifecycle (see `design.md`).
+**Differences the design must absorb.** An FRR router is a Linux box: the kernel holds interfaces, addresses, and routes, and FRR's `vtysh` adds Cisco-style modes with running and saved configuration on top of that same state. IOS uses CLI modes and keeps separate running and startup configuration. Junos edits a candidate configuration and applies it with a commit. FortiOS uses nested config trees that apply immediately. The shared network model stays platform-neutral, and each driver supplies syntax, prompts, and config lifecycle (see `design.md`).
 
 ## Roadmap
 
 | Order | Scope | Entry condition |
 | --- | --- | --- |
-| 1 | Vertical slice: Linux hosts, IOS driver tier 1, fixtures only | Specs approved |
-| 2 | V1: study plans, sabotage mode, calibration, IOS tiers 2 and 3, link checking | Slice drift review done |
-| 3 | Juniper Junos OS: driver, platform views, labs | Driver interface unchanged for two slices; real Junos output available for golden files |
-| 4 | Fortinet FortiOS: driver, platform views, labs | Same as step 3, with real FortiOS output |
+| 1 | Vertical slice: Linux hosts, FRR driver tier 1, fixtures only | Specs approved |
+| 2 | V1: study plans, sabotage mode, calibration, FRR tiers 2 and 3, link checking | Slice drift review done |
+| 3 | Cisco IOS (IOSv): driver, platform views, labs | Driver interface unchanged for two slices; real IOSv output available for golden files (Cisco Modeling Labs Free is one source; check its image license first) |
+| 4 | Juniper Junos OS: driver, platform views, labs | Same as step 3, with real Junos output |
+| 5 | Fortinet FortiOS: driver, platform views, labs | Same as step 3, with real FortiOS output |
 
 ## Lexicon
 

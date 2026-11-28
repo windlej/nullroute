@@ -1,0 +1,10 @@
+/* Derived from Press Start 2P (SIL OFL 1.1, public/fonts/press-start-2p-OFL.txt), renamed to NR Pixel Display
+   to avoid the Reserved Font Name. Subset to U+0020-007E with pyftsubset (CL-055). */
+@font-face {
+  font-family: 'NR Pixel Display';
+  src: url('/fonts/nr-pixel-display.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E;
+}

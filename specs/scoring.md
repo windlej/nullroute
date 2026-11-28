@@ -10,8 +10,9 @@ Mastery for a concept is the weighted blend of three components. A component tha
 M = (w_r * R + w_l * L + w_t * T) / (w_r + w_l + w_t)
 ```
 
-- **R, retrievability:** mean FSRS retrievability across the concept’s active (not suspended) cards, evaluated now. Unreviewed cards count 0. Default weight 0.5.
-- **L, lab score:** best completed lab for the concept. Lab score is 1 minus 0.1 per hint used, floor 0.4, then decayed with a half-life of 120 days (0 disables decay). Default weight 0.3.
+- **R, retrievability:** mean FSRS retrievability across the concept’s active (not suspended) cards, evaluated now. Unreviewed cards count 0. A concept with no cards has no R component. Default weight 0.5.
+- **R_seen:** the same mean over active cards that have been reviewed at least once. It is used only for link health and outages, so cards you have not reached yet never raise an outage.
+- **L, lab score:** best completed lab among the labs whose `concepts` list includes the concept. Lab score is 1 minus 0.1 per hint used, floored at 0.4, then decayed with a half-life of 120 days (0 disables decay). The floor applies before decay. Default weight 0.3.
 - **T, teach-back:** latest rubric fraction minus 0.1 per misconception ticked, floor 0, decayed with a half-life of 90 days. Default weight 0.2.
 
 **Test vectors (use these as unit tests):**
@@ -25,13 +26,13 @@ M = (w_r * R + w_l * L + w_t * T) / (w_r + w_l + w_t)
 ## Health states
 
 - **Node:** Healthy at M of 0.8 or more. Aging from 0.5 to below 0.8. Down below 0.5. Unseen if no review, lab, or teach-back exists. Locked if any prerequisite is Down or Unseen and the node itself is Unseen.
-- **Link (prerequisite A to dependent B):** health H is the lower of the two endpoints’ R. Healthy at 0.85 or more. Aging from 0.70 to below 0.85. Down below 0.70. If either end is Unseen, the link is Unseen, so new content never raises an outage.
+- **Link (prerequisite A to dependent B):** health H is the lower of the two endpoints’ R_seen. Healthy at 0.85 or more. Aging from 0.70 to below 0.85. Down below 0.70. If either end has no reviewed card, the link is Unseen, so new content never raises an outage. If B is Locked, the link is Locked.
 - **Why these numbers work:** FSRS schedules a card when its retrievability falls to your desired retention, 0.9 by default. A link dips below 0.85 only when reviews are overdue, so links degrade when you skip reviews, not while you are on schedule.
 
 ## Outages
 
-- **Raise** an outage when a link goes Down, or when a previously Healthy node goes Down.
-- **Clear** it when the link recovers to 0.80 or more (hysteresis, so it does not flap).
+- **Raise** a link outage when a link goes Down (H below 0.70). **Clear** it when H recovers to 0.80 or more (hysteresis, so it does not flap).
+- **Raise** a node outage when a node that was Healthy drops below M 0.5. **Clear** it when M recovers to 0.6 or more.
 - **Severity is blast radius:** the count of concepts that transitively depend on the broken one. The Outages panel sorts by blast radius.
 - **Fix paths** are offered per outage: review the concept’s due cards, run its lab, or redo its teach-back.
 
@@ -53,5 +54,5 @@ Before answering a card, you may rate confidence from 1 to 5, mapped to predicte
 
 ## Dashboard and readiness
 
-- **Dashboard:** mastery per domain, ten weakest concepts, active outages, streak, retention trend from daily snapshots, lab completion, the contribution of each of R, L, and T, and coverage per enabled platform.
+- **Dashboard:** mastery per domain, ten weakest concepts, active outages, streak, retention trend from daily snapshots (V1, SCR-08), lab completion, the contribution of each of R, L, and T, and coverage per enabled platform.
 - **Blueprint readiness:** for each blueprint item, readiness is the weighted mean mastery of the concepts matching its tags. Show **coverage** (share of matching concepts that are published) and **retention** (mean R) beside it, never merged into one number. Overall readiness is the weight-averaged item readiness. List the five weakest items.

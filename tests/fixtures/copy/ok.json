@@ -1,0 +1,11 @@
+{
+  "a": { "kind": "label", "themed": "Route table", "plain": "Routes" },
+  "b": { "kind": "instruction", "themed": "Select a node.", "plain": "Select a node." },
+  "c": { "kind": "error",
+    "what": { "themed": "Import failed.", "plain": "Import failed." },
+    "where": { "themed": "File header.", "plain": "File header." },
+    "fix": { "themed": "Export again.", "plain": "Export again." } },
+  "d": { "kind": "empty",
+    "text": { "themed": "No cards due.", "plain": "No cards due." },
+    "action": { "themed": "Open the map.", "plain": "Open the map." } }
+}

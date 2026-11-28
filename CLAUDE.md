@@ -18,10 +18,10 @@ The specification is in `specs/`. Start with `specs/README.md`. If code, a promp
 ## Decisions already made
 
 - Name: NULL ROUTE.
-- Platforms: Linux hosts and Cisco IOS in the initial build. Junos and FortiOS are roadmap only: the schema accepts them, with no drivers and no UI.
+- Platforms: Linux hosts and FRR routers, both on Debian 13, in the initial build. Cisco IOS (IOSv), Junos, and FortiOS are roadmap only: the schema accepts them, with no drivers and no UI.
 - I write all curriculum. You build the platform. Placeholder content goes in `fixtures/` and is marked as fixture. Never write real lessons, cards, rubrics, references, or lab walkthroughs in `content/`.
-- Stack: Vite, TypeScript strict, Svelte 5 (unless I change it in Phase 0), three.js used directly, Dexie, ts-fsrs, zod, Vitest, Playwright. Static site, no backend. Ask before adding any other dependency.
-- Hosting: Cloudflare Pages, free plan. No Workers, Functions, KV, D1, or paid service. Keep the deploy under 20,000 files and 25 MiB per file. Build in CI and deploy from main only.
+- Stack: Vite, TypeScript strict, Svelte 5, three.js used directly, Dexie, ts-fsrs, zod, yaml, Vitest, Playwright. Static site, no backend. Approved dev dependencies are listed in `specs/design.md` (CL-009, CL-040, CL-041). Ask before adding any other dependency.
+- Hosting: Cloudflare Pages, free plan, building from main through its Git integration with preview deployments off. No Workers, Functions, KV, D1, or paid service. GitHub Actions runs checks only and holds no secrets. Keep the deploy under 20,000 files and 25 MiB per file; `npm run build` enforces it.
 - Everything must build, test, and run with no paid service or API key.
 
 ## Hard rules
@@ -30,7 +30,7 @@ The specification is in `specs/`. Start with `specs/README.md`. If code, a promp
 - No network request carries user data. The app never fetches documentation sites. It only links to them.
 - Copy: no landing page, hero, greetings, exclamation marks, emoji, or filler. All UI strings live in one strings file with themed and plain variants. Facts and numbers over adjectives. Lint enforces it.
 - Style: Y2K, flat and printed. Light theme, 2 px ink outlines, hard offset shadows, pixel patterns. No gradients, blur, glow, bloom, fog, or green; the style lint enforces it. Three intensity levels (Plain, Print, Static). Plain must stay fully usable. Honor reduced motion. Never show state by color alone. References are in `specs/reference/`: take shapes and layout, never their text.
-- You cannot run real Cisco IOS. Any IOS golden output you write is synthetic. Mark each file `status: unverified`, never call it verified, and list them in reports. I will replace them with captured output.
+- You cannot capture real Debian 13 or FRR output. Any golden output you write, Linux or FRR, is synthetic, and so are FRR keyword trees and error-message files you write. Never guess a pinned version; read it from `docs/pinned-versions.yaml`. Mark each file `status: unverified`, never call it verified, and list them in reports. I will replace them with captured output.
 - Do not invent facts about RFCs, vendor documentation, or URLs. Placeholder references use example.com and are marked as placeholders.
 - Do not copy vendor documentation text into the repo. Store titles and URLs only.
 

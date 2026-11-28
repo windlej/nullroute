@@ -6,7 +6,7 @@ The learning order and the plan builder. The graph below is a starting suggestio
 
 1. **Mental model before mechanism.** Sketch the whole packet journey first, then fill in each hop.
 2. **Observe before you configure.** Read `ip addr`, `ip route`, `ss`, `show ip route` output before changing anything.
-3. **Two tracks, interleaved.** NET and LNX alternate, because a router is a Linux box and each track gives the other something to practice on. The IOS track attaches to NET concepts.
+3. **Two tracks, interleaved.** NET and LNX alternate, because a router is a Linux box and each track gives the other something to practice on. The router OS track (RTR) attaches to NET concepts.
 4. **Every stage ends with a lab and a gate.**
 5. **Break it before moving on.** For each concept, cause the failure on purpose.
 6. **Spiral.** Revisit with more depth later, such as ARP in stage 1 and ARP spoofing in hardening.
@@ -14,7 +14,7 @@ The learning order and the plan builder. The graph below is a starting suggestio
 
 **Stage gate (configurable):** at least 70 percent of the stage’s nodes at mastery 0.7 or higher, every stage lab completed, and teach-back done for at least half of the nodes.
 
-Naming: `net-`, `lnx-`, `tsh-`, and `ios-` prefixes. Pacing in weeks assumes about 6 hours per week and is a rough estimate, replaced by your logged times as you go.
+Naming: `net-`, `lnx-`, `tsh-`, and `rtr-` prefixes. Pacing in weeks assumes about 6 hours per week and is a rough estimate, replaced by your logged times as you go.
 
 ## Stage 0: Soundcheck (week 1)
 
@@ -64,7 +64,7 @@ Naming: `net-`, `lnx-`, `tsh-`, and `ios-` prefixes. Pacing in weeks assumes abo
 - `lnx-systemd-units` (needs processes-signals)
 - `lnx-logs-journald` (needs systemd-units)
 
-**Labs:** Black Hole, VLAN Fence, Hall of Mirrors, Lease Expired, Won’t Start, Trunk Trouble, Inside Out.
+**Labs:** Black Hole, VLAN Fence, Hall of Mirrors, Lease Expired, Won’t Start, Trunk Trouble.
 
 ## Stage 3: Names and Transport (weeks 11 to 16)
 
@@ -96,7 +96,7 @@ Naming: `net-`, `lnx-`, `tsh-`, and `ios-` prefixes. Pacing in weeks assumes abo
 - `lnx-storage-fs` (needs shell-basics)
 - `lnx-hardening` (needs users-sudo, ssh-keys, lnx-nftables)
 
-**Labs:** Door Slam, MTU Cliff, Tunnel Vision, Disk Full, Implicit Deny.
+**Labs:** Door Slam, MTU Cliff, Tunnel Vision, Disk Full.
 
 ## Stage 5: Scale and Observability (weeks 23 to 30)
 
@@ -117,30 +117,29 @@ Naming: `net-`, `lnx-`, `tsh-`, and `ios-` prefixes. Pacing in weeks assumes abo
 
 - A multi-fault lab (Friday 4:55 PM), a network design review written as a teach-back, a runbook for a failure class of your choice, and teaching one topic to another person.
 
-That is about 54 vendor-neutral and Linux concepts, plus the IOS track below. If you only want one track, the plan builder pulls in the other track’s prerequisites automatically.
+That is about 54 vendor-neutral and Linux concepts, plus the router OS track below. If you only want one track, the plan builder pulls in the other track’s prerequisites automatically.
 
-## IOS track and platform views
+## Router OS track and platform views
 
-The IOS track holds concepts about the operating system itself, with the prefix `ios-`. They build on the vendor-neutral concepts above.
+The router OS track holds concepts about operating a router's own CLI and configuration, with the prefix `rtr-`. The concepts are written vendor-neutral. In the initial build their platform views are for FRR (`vtysh` on Debian 13).
 
-- `ios-cli-modes` (needs packet-journey): user EXEC, privileged EXEC, configuration modes. The prompt tells you where you are. Abbreviations and context help
-- `ios-config-lifecycle` (needs ios-cli-modes): running versus startup configuration, saving, reload, why unsaved work disappears
-- `ios-interfaces` (needs ios-cli-modes, net-ipv4-addressing): interface naming, addressing, shutdown, reading the status and protocol columns
-- `ios-vlans-trunks` (needs ios-interfaces, net-vlans): access ports, trunks, allowed VLANs, native VLAN
-- `ios-ssh-access` (needs ios-config-lifecycle, lnx-ssh-keys): local users, VTY lines, enabling SSH
-- `ios-acls` (needs ios-interfaces, net-ports-sockets): standard and extended lists, wildcard masks, implicit deny, direction
+- `rtr-cli-modes` (needs packet-journey): exec and configuration modes. The prompt tells you where you are. Abbreviations and context help
+- `rtr-config-lifecycle` (needs rtr-cli-modes): running versus saved configuration, saving, restarting, why unsaved work disappears
+- `rtr-interfaces` (needs rtr-cli-modes, net-ipv4-addressing): interface naming, addressing, shutdown, reading interface state
 
-**Where they sit:** the first three in stage 1, `ios-vlans-trunks` in stage 2, `ios-ssh-access` in stage 3, `ios-acls` in stage 4.
+**Where they sit:** all three in stage 1.
 
-**Platform views written in the initial build** (each is a second file next to the neutral concept):
+**Parked until the IOS platform:** `ios-vlans-trunks`, `ios-ssh-access`, `ios-acls`. On an FRR router, VLANs belong to the Linux bridge, SSH to sshd, and packet filtering to nftables, so those topics are covered by Linux concepts and views.
 
-- **Stage 1:** net-ipv4-addressing, net-arp, net-default-gateway, net-icmp-ping
-- **Stage 2:** net-switching-mac-table, net-vlans, net-routing-table, net-static-routes, net-ttl-traceroute, net-nat-pat, net-dhcp
-- **Stage 3:** net-dns-resolution (the router as a DNS client)
-- **Stage 4:** net-stateful-firewalls (contrast classic IOS ACLs, which are stateless, with stateful inspection), net-mtu-fragmentation
-- **Stage 5:** net-stp-loops, net-ospf-basics, net-bgp-basics, net-ipv6-basics (scripted labs, see `labs.md`)
+**FRR platform views written in the initial build** (each is a second file next to the neutral concept):
 
-Write the neutral concept first, the Linux view and IOS view second. Junos and FortiOS views get added to the same concepts later without changing them.
+- **Stage 1:** net-ipv4-addressing, net-default-gateway, net-icmp-ping
+- **Stage 2:** net-routing-table, net-static-routes, net-ttl-traceroute
+- **Stage 5:** net-ospf-basics, net-bgp-basics, net-ipv6-basics (scripted labs, see `labs.md`)
+
+Switching, VLAN, NAT, DHCP, DNS client, firewall, and MTU concepts get Linux views in the initial build and IOS views when that platform arrives.
+
+Write the neutral concept first, the Linux view and FRR view second. IOS, Junos, and FortiOS views get added to the same concepts later without changing them.
 
 # Setlist: the custom study plan builder
 
@@ -154,7 +153,7 @@ A setlist is an ordered, scheduled plan generated from the concept graph and you
 - **Lab ratio:** slider from reading-heavy to lab-heavy.
 - **Review reserve:** fraction of weekly time held for spaced repetition (default 0.25).
 
-**Platforms:** the enabled platforms (initial build: Linux and IOS) decide which platform views become plan items.
+**Platforms:** the enabled platforms (initial build: Linux and FRR) decide which platform views become plan items.
 
 ## Per-concept workflow
 
@@ -190,5 +189,5 @@ Each week, compare done versus planned. If completion falls below 70 percent, of
 - **Help desk to junior net admin:** stages 0 to 3, about 6 hours per week, roughly 16 weeks.
 - **Homelab operator:** stage 0, stage 1, DHCP and NAT from stage 2, stage 3, WireGuard, firewalls and hardening from stage 4, then netns and Docker networking.
 - **Linux-first:** every LNX concept plus the NET concepts they require.
-- **IOS-focused:** the IOS track plus the NET concepts it requires, with IOS platform views and IOS labs.
+- **Router-focused:** the router OS track plus the NET concepts it requires, with FRR platform views and router labs.
 - **Blueprint-shaped:** you write your own objective list and the planner builds backward from it.

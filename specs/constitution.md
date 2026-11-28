@@ -13,5 +13,5 @@ Non-negotiables. Any plan or task that violates one is rejected.
 9. **Thin slices, always demoable.** No phase ends with the app in a state you can’t show.
 10. **Cite your claims.** Concepts and labs carry linked references (RFCs, man pages, vendor documentation) with a last-verified date, because you are researching as you write.
 11. **Say less.** UI copy states facts and numbers. No greetings, hype, filler, or decorative sentences. The scene carries the meaning and text only labels it. (VOX-01 to VOX-09)
-12. **One platform at a time.** The initial build covers Linux hosts and Cisco IOS only. Junos and FortiOS stay on the roadmap until the platform driver interface has held steady through two slices. (PLT-01 to PLT-08)
+12. **One platform at a time.** The initial build covers Linux hosts and FRR routers (on Debian 13) only. Cisco IOS, Junos, and FortiOS stay on the roadmap until the platform driver interface has held steady through two slices. (PLT-01 to PLT-09)
 13. **Free to run.** Building, testing, deploying, and using the site needs no paid service, API key, or server. (NFR-04, NFR-05)

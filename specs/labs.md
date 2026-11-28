@@ -50,49 +50,53 @@ IDs map to the stages in `curriculum.md`. Names are suggestions; rename freely.
 
 **Scope notes.** L16 (STP) and L19 (OSPF) need protocol behavior the MVP simulator will not model. Build them as scripted labs: the faults and evidence are authored, and the scene replays them as events. They are V2 candidates.
 
-**IOS platform notes.** In the initial build, every router and switch in these labs runs the IOS driver, and every host and server runs the Linux driver. L04 (Cut Cable) uses an administratively down IOS interface. These labs are IOS-specific additions:
+**Router platform notes.** In the initial build, every router runs Debian 13 with FRR: its shell uses the Linux driver, and `vtysh` uses the FRR driver. Every switch is a Linux bridge with no shell. Every host and server runs the Linux driver. L04 (Cut Cable) uses an interface shut down in `vtysh`. These labs are router OS additions:
 
 | ID | Title | Stage | Fault | Teaches | Red herring |
 | --- | --- | --- | --- | --- | --- |
-| IOS01 | Unsaved | 1 | Fix applied but never saved, router reloads and loses it | Running versus startup configuration | Everything works until the reload |
-| IOS02 | Wrong Interface | 1 | Address configured on GigabitEthernet0/1 instead of 0/0 | Reading interface state, CLI modes | The command was accepted without error |
-| IOS03 | Trunk Trouble | 2 | VLAN missing from the trunk’s allowed list | Trunks, VLAN propagation | Both access ports are in the right VLAN |
-| IOS05 | Inside Out | 2 | NAT inside and outside interfaces swapped | NAT roles | The NAT statement itself is correct |
-| IOS04 | Implicit Deny | 4 | Missing permit, hidden by the implicit deny at the end of an ACL | ACL order, implicit deny, hit counters | The permit lines you wrote are correct |
+| RTR01 | Unsaved | 1 | Fix applied in `vtysh` but never saved; FRR restarts and loses it (needs PLT-05, V1) | Running versus saved configuration | Everything works until the restart |
+| RTR02 | Wrong Interface | 1 | Address configured on eth1 instead of eth0 | Reading interface state, CLI modes | The command was accepted without error |
+| LX07 | Trunk Trouble | 2 | VLAN missing from a bridge port's VLAN list (V1) | Bridge VLANs, VLAN propagation | Both access ports are in the right VLAN |
+
+RTR01 and RTR02 were IOS01 and IOS02. LX07 was IOS03, moved to a Linux bridge. **Parked with the IOS platform:** IOS04 Implicit Deny and IOS05 Inside Out, because FRR does no packet filtering or NAT. On Linux, Door Slam (L07) and Hall of Mirrors (L10) cover those failure classes.
 
 ## Build the labs in this order
 
-1. **L01 Dead Air** is the vertical slice lab. It needs only route lookup, ARP, ICMP, and IOS tier 1.
-2. **L02, L03, L04, IOS01, IOS02** reuse the same engine and add one new rule each.
+1. **L01 Dead Air** is the vertical slice lab. It needs only route lookup, ARP, ICMP, Linux tier 1, and FRR tier 1.
+2. **L02, L03, L04, RTR02** reuse the same engine and add one new rule each. **RTR01** follows once PLT-05 lands (V1).
 3. **L08, L10** add multi-hop forwarding and NAT.
 4. **L05, L06, L13** add DNS, services, and the TCP connect model.
-5. **L07, L12, L17, IOS04** add firewall rules, ACLs, MTU, and tunnel interfaces.
-6. **Linux labs** need the virtual filesystem and process model. Schedule them after the network engine is stable.
+5. **L07, L12, L17** add firewall rules, MTU, and tunnel interfaces.
+6. **Linux labs** (including LX07) need the virtual filesystem, process model, and bridge VLANs. Schedule them after the network engine is stable.
 
 ## Simulator command tiers
 
-This is the documented supported list (constitution rule 3). It ships as `docs/supported-commands.md` and is also served in-app at `/help/supported`. The reference distro, IOS release, and tool versions are pinned in that file.
+This is the documented supported list (constitution rule 3). It ships as `docs/supported-commands.md`, generated from the driver command registries, and is also served in-app at `/help/supported`. The reference system is Debian 13. The iproute2, iputils, and FRR versions are those of the Debian 13 packages. You pin them in `docs/pinned-versions.yaml`, and the generated file copies them from there. The agent never guesses a version (CL-052).
 
 ### Linux driver
 
-- **Tier 1 (vertical slice):** `ip addr`, `ip link` (show, set up or down), `ip route` (show, add, del), `ip neigh`, `ping -c N`, `hostname`, `echo`, `cat` (virtual files), `ls`, `pwd`, `clear`, `help`.
-- **Tier 2:** `traceroute`, `ss -tuln` (and `-p`), `curl` (status, `-I`, basic `-v`), `dig` and `nslookup` (A, AAAA, CNAME, `@server`), `systemctl` (status, start, stop, restart), `journalctl -u` (authored log lines), `nc -zv`, `arp -n`, and pipes into `grep`, `head`, `tail`, `wc`, `sort`, `uniq`.
-- **Tier 3:** `ip addr add` and `del`, `sysctl net.ipv4.ip_forward`, `nft list ruleset` and simple rule add or delete, `tcpdump -n` (generated from the packet event log, with host, port, and protocol filters), `chmod`, `chown`, `ls -l`, `id`, `umask`, `stat`, `df`, `du`, `ps`, `top` (authored process list), `kill`, `crontab -l`.
+- **Tier 1 (vertical slice):** `ip addr`, `ip link` (show, set up or down), `ip route` (show, add, del), `ip neigh`, `ping -c N`, `hostname`, `echo`, `cat` (virtual files), `ls`, `pwd`, `clear`, `help`, and `vtysh` on a node with `routing: frr`. `help` is simulator-specific: it lists the supported commands and is outside the fidelity rule.
+- **Tier 2:** `traceroute`, `ss -tuln` (and `-p`), `curl` (status, `-I`, basic `-v`), `dig` and `nslookup` (A, AAAA, CNAME, `@server`), `systemctl` (status, start, stop, restart, including `restart frr`), `journalctl -u` (authored log lines), `nc -zv`, `arp -n`, and pipes into `grep`, `head`, `tail`, `wc`, `sort`, `uniq`.
+- **Tier 3:** `ip addr add` and `del`, `sysctl net.ipv4.ip_forward`, `nft list ruleset` and simple rule add or delete, `bridge vlan` (show, add, del), `tcpdump -n` (generated from the packet event log, with host, port, and protocol filters), `chmod`, `chown`, `ls -l`, `id`, `umask`, `stat`, `df`, `du`, `ps`, `top` (authored process list), `kill`, `crontab -l`.
 - **Out of scope:** shell scripting, interactive editors, arbitrary protocols, anything that needs a real kernel. Config edits use `echo ... >` and a small built-in `edit` command.
 
 Unsupported commands and flags print one clear line, for example `nullroute: ip: option 'xfrm' is not simulated (see /help/supported)`. They never print invented output.
 
-**Fidelity rule.** For each supported command, you run the real command on a real Linux VM, save the output to `tests/golden/`, and the simulator’s output must match it for the same state. That is also how you research: the golden file is your evidence.
+**Fidelity rule.** For each supported command, you run the real command on Debian 13, save the output to `tests/golden/`, and the simulator’s output must match it for the same state. That is also how you research: the golden file is your evidence. The simulator prints fixed virtual timings. Golden comparison masks timing fields (RTT values, the rtt min/avg/max/mdev line, and timestamps), so a real capture and a simulator run compare equal. Golden files the agent writes are synthetic and carry `status: unverified` until you replace them with captured output.
 
-### IOS driver
+### FRR driver
 
-The reference release is pinned in `docs/supported-commands.md`, and golden output is captured from that release because syntax and output differ between releases. Packet Tracer approximates IOS and is not a reliable golden source.
+The reference is FRR as packaged in Debian 13, with the version pinned in `docs/supported-commands.md`. Golden output is captured with `vtysh` on Debian 13. A command enters a tier only after it is confirmed in the pinned release; a command the release lacks is removed from the tier, not simulated.
 
-- **Tier 1 (vertical slice):** mode commands (`enable`, `disable`, `configure terminal`, `interface`, `exit`, `end`); `show ip interface brief`, `show ip route`, `show running-config`, `show arp`; `ip address`, `shutdown` and `no shutdown`, `ip route`, `hostname`, `description`; `copy running-config startup-config` and `write memory`; `ping`; unambiguous abbreviations.
-- **Tier 2:** `show vlan brief`, `show mac address-table`, `show interfaces trunk`, `vlan`, `switchport mode`, `switchport access vlan`, `switchport trunk allowed vlan`; `traceroute`; `ip nat inside`, `ip nat outside`, `ip nat inside source`, `show ip nat translations`; `show startup-config`, `reload`, `show version` (authored); `ip dhcp pool` basics.
-- **Tier 3:** `access-list`, `ip access-list extended`, `ip access-group`, `show access-lists` with hit counters; `ip name-server`, `ip domain-name`; SSH configuration; `show ip protocols`.
-- **Out of scope:** `debug`, scripting (EEM, Tcl), and context help beyond a listed set of commands.
+- **Tier 1 (vertical slice):** `vtysh` entry, `exit`, `end`, `configure terminal`, `interface`; `show ip route`, `show interface`, `show running-config`; `ip address`, `shutdown` and `no shutdown`, `ip route` (static routes), `ip forwarding` and `no ip forwarding`, `hostname`, `description`; unambiguous abbreviations. `write memory` is in the keyword tree and prints the not-simulated line until tier 2 (CL-053).
+- **Tier 2:** `write memory`, restart behavior through `systemctl restart frr` and the saved configuration (PLT-05), more `show ip route` and `show interface` forms, viewing the saved configuration.
+- **Tier 3:** OSPF and BGP configuration and their show commands, for the stage 5 scripted labs.
+- **Out of scope:** debug commands, daemons other than zebra, staticd, ospfd, and bgpd, and context help beyond a listed set of commands.
 
-Invalid input prints the IOS messages (`% Invalid input detected at '^' marker.`, `% Incomplete command.`, `% Ambiguous command:`). A command that is valid on IOS but not simulated prints a not-simulated line instead.
+Unknown, incomplete, and ambiguous input print the pinned release's messages exactly as captured. A command that is valid in `vtysh` but not simulated prints a not-simulated line instead. The keyword tree and the message files are captured data like golden files: agent-written versions carry `status: unverified` until you replace them with captured ones.
 
-**Golden files.** Each golden file carries a header with `status: verified` or `status: unverified`, the release it came from, and the capture date. Unverified files are synthetic and are listed in every drift review until you replace them with captured output. A free capture source is Cisco Modeling Labs Free (check its license terms first); see `risks.md`.
+### IOS driver (roadmap)
+
+PLT-07. When it is built, the reference is an IOSv release pinned in `docs/supported-commands.md`, captured from real IOSv (Cisco Modeling Labs Free is one no-cost source; check its image license terms before committing captured output). Packet Tracer approximates IOS and is not a reliable golden source.
+
+**Golden files.** Each golden file carries a header with `status: verified` or `status: unverified`, the release it came from, and the capture date. Unverified files are synthetic and are listed in every drift review until you replace them with captured output.

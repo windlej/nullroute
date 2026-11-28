@@ -1,0 +1,26 @@
+/* Level 0 Plain, 1 Print, 2 Static. Root classes: intensity-0, intensity-1, intensity-2. */
+
+:root.intensity-0 {
+  --shadow-hard: none;
+}
+
+.panel {
+  background: var(--card);
+  border: var(--outline);
+  box-shadow: var(--shadow-hard);
+}
+
+.display {
+  font-family: var(--font-display);
+}
+
+@keyframes jitter {
+  0% { transform: translate(0, 0); }
+  50% { transform: translate(1px, 0); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Level 2 only, never under reduced motion (A11Y-02). */
+:root.intensity-2:not([data-reduced-motion='true']) .display {
+  animation: jitter 0.8s steps(2, jump-none) infinite;
+}
