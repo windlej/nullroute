@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NULL ROUTE style preview</title>
+<style>
+:root{--paper:#EEE8D8;--card:#F7F3E8;--ink:#15130F;--ink-mid:#5A554A;--rule:#CFC7B1;--cobalt:#2A3BFF;--marigold:#FFB800;--vermilion:#FF3B1F;--stone:#A59F8F}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:var(--paper);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif}
+h1{font:900 clamp(48px,12vw,150px)/.9 "Rubik Mono One",Impact,sans-serif;margin:16px 0;letter-spacing:-.02em}
+.pill{border:2px solid var(--ink);border-radius:14px;padding:10px 18px;font:12px/1 "Silkscreen","Courier New",monospace;letter-spacing:.08em;white-space:nowrap;overflow:hidden;margin:12px 0}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));border:2px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--card)}
+.row>div{padding:16px;border-right:2px solid var(--ink)}.row>div:last-child{border-right:0}
+.k{font:12px "Silkscreen","Courier New",monospace;color:var(--ink-mid)}.v{font:700 28px "JetBrains Mono",monospace}
+.win{border:2px solid var(--ink);background:var(--card);box-shadow:4px 4px 0 var(--ink);margin:24px 0;max-width:560px}
+.bar{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--ink);padding:6px 10px;font:12px "Silkscreen","Courier New",monospace;background:var(--paper)}
+.btns span{display:inline-block;width:12px;height:12px;border:2px solid var(--ink);margin-left:4px}
+.body{padding:16px}
+button{font:700 14px Archivo,sans-serif;border:2px solid var(--ink);background:var(--cobalt);color:#fff;padding:10px 18px;box-shadow:4px 4px 0 var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.nodes{display:flex;gap:24px;flex-wrap:wrap;margin:24px 0}
+.node{width:120px;text-align:center;font:12px "Silkscreen","Courier New",monospace}
+.node svg{display:block;margin:0 auto 6px}
+</style></head><body>
+<div class="pill" aria-label="Status ticker">DUE 23 · OUTAGES 3 · BLAST 7 · STREAK 12D · DUE 23 · OUTAGES 3 · BLAST 7 · STREAK 12D</div>
+<h1>NULL ROUTE</h1>
+<div class="row">
+<div><div class="k">DUE</div><div class="v">23</div></div>
+<div><div class="k">OUTAGES</div><div class="v">3</div></div>
+<div><div class="k">BLAST</div><div class="v">7</div></div>
+<div><div class="k">STREAK</div><div class="v">12D</div></div>
+</div>
+<div class="win"><div class="bar"><span>OUTAGE 02</span><span class="btns"><span></span><span></span><span></span></span></div>
+<div class="body"><p style="margin:0 0 16px"><strong>net-arp</strong> to <strong>net-default-gateway</strong>: retrievability 0.64. 5 cards overdue.</p><button>Review 5</button></div></div>
+<svg width="0" height="0" aria-hidden="true"><defs>
+<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#FFB800"/><rect width="2" height="8" fill="#15130F"/></pattern>
+<pattern id="stone" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#A59F8F"/><rect width="2" height="8" fill="#15130F"/></pattern>
+</defs></svg>
+<div class="nodes">
+<div class="node"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" fill="none" stroke="#15130F" stroke-width="3"/><rect x="26" y="26" width="12" height="12" fill="#15130F"/></svg>HEALTHY</div>
+<div class="node"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" fill="url(#hatch)" stroke="#15130F" stroke-width="3"/><rect x="26" y="26" width="12" height="12" fill="#15130F"/></svg>AGING</div>
+<div class="node"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" fill="#FF3B1F" stroke="#15130F" stroke-width="3"/><path d="M22 22l20 20M42 22L22 42" stroke="#15130F" stroke-width="4"/></svg>DOWN</div>
+<div class="node"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" fill="url(#stone)" stroke="#15130F" stroke-width="3" stroke-dasharray="2 4"/></svg>LOCKED</div>
+<div class="node"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" fill="none" stroke="#15130F" stroke-width="3" stroke-dasharray="8 6"/><path d="M32 20v24M20 32h24" stroke="#15130F" stroke-width="3"/></svg>UNSEEN</div>
+</div>
+</body></html>

@@ -1,0 +1,14 @@
+# Spec change log
+
+Record every change to the spec here before touching code. Draft entries wait for approval. Applied entries are done.
+
+| ID | Date | Change | Layers touched | Status |
+| --- | --- | --- | --- | --- |
+| CL-001 | 2026-11-27 | Concept frontmatter gains an optional `node_type` (router, switch, host, server, firewall), defaulting from domain, because the 3D scene needs it | content-schema.md, design.md (scene mapping), T03, T18 | Open. Exercise: apply it to content-schema.md and the zod schema task yourself |
+| CL-002 | 2026-11-27 | Concepts, platform views, and labs gain linked references (RFCs, man pages, vendor docs) with role and verified date. Replaces the sources field. Adds REF-01 to REF-08 | constitution.md, requirements.md, content-schema.md, tasks.md (T46 to T48) | Applied to spec, plan, and tasks |
+| CL-003 | 2026-11-27 | Platforms: Linux hosts plus Cisco IOS in the initial build, Junos and FortiOS on the roadmap. Vendor-neutral concepts with per-platform view files, a PlatformDriver interface, IOS labs and command tiers. Adds PLT-01 to PLT-08 | constitution.md, vision.md, requirements.md, content-schema.md, curriculum.md, labs.md, design.md, tasks.md (T49 to T52) | Applied to spec, plan, and tasks |
+| CL-004 | 2026-11-27 | Voice and information design rules: no landing page, no filler copy, quiet-by-default scene. Adds VOX-01 to VOX-09 | constitution.md, visual-identity.md, requirements.md, tasks.md (T53 to T55) | Applied to spec, plan, and tasks |
+| CL-005 | 2026-11-27 | Open question 6 resolved: Linux stays as the host platform next to IOS in the initial build | risks.md | Applied |
+| CL-006 | 2026-11-27 | Free-hosting constraint: deploy target is Cloudflare Pages free plan, no Workers or paid services. Adds rule 13, NFR-04, NFR-05, the hosting section, T56, and risk 14 | constitution.md, requirements.md, design.md, tasks.md, risks.md | Applied |
+| CL-007 | 2026-11-27 | Spec split into files with section references replaced by file names. Added the vertical slice build order (groups A to F). T44 narrowed to CI without deploy, T56 owns the deploy. CNT-01 now names platform views. Added an IOS-focused plan preset and listed IOS labs in their stages. Added risk 15 and a golden file status header rule | README.md, requirements.md, curriculum.md, labs.md, tasks.md, risks.md | Applied |
+| CL-008 | 2026-11-28 | Design language revised: light flat theme with no gradients, blur, glow, bloom, or fog; palette of paper, ink, cobalt, marigold, vermilion, stone with no green; intensity levels renamed Plain, Print, Static; reference images added in `specs/reference/`; ticker bands carry live values only. Adds STY-03 to STY-06, T57, and risk 16 | visual-identity.md, requirements.md, design.md, tasks.md, risks.md, CLAUDE.md, reference/ | Applied |
