@@ -1,0 +1,10 @@
+# STUB: placeholder values written by the agent at your request. Not real package versions.
+# Replace every value with the Debian 13 package versions, then replace the unverified golden files.
+status: unverified
+placeholder: true
+reference_system: Debian 13
+packages:
+  iproute2: "PLACEHOLDER-iproute2-version"
+  iputils: "PLACEHOLDER-iputils-version"
+  frr: "PLACEHOLDER-frr-version"
+captured: "PLACEHOLDER-capture-date"
