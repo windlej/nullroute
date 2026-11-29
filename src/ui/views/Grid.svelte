@@ -1,10 +1,14 @@
 <script lang="ts">
+  import SceneCanvas from '../components/SceneCanvas.svelte';
+  import ZoomControl from '../components/ZoomControl.svelte';
+  import { visibleIds } from '../state/selection.svelte.ts';
   import ConceptTable from '../components/ConceptTable.svelte';
   import { map, loadMap, select } from '../state/map.svelte.ts';
   import { preferences } from '../state/preferences.svelte.ts';
   import { strings } from '../strings.ts';
 
   const text = (v: { themed: string; plain: string }) => (preferences.plainLabels ? v.plain : v.themed);
+  const shown = $derived(map.rows.filter((r) => visibleIds().has(r.id)));
   $effect(() => { void loadMap(); });
 </script>
 
@@ -24,7 +28,9 @@
       <p>{text(strings.grid.empty.action)}</p>
     </div>
   {:else}
-    <p>{text(strings.grid.keys)}</p>
-    <ConceptTable rows={map.rows} selectedId={map.selectedId} onselect={select} onopen={(id) => { location.hash = `#/concept/${id}`; }} />
+    <p id="grid-keys" class="sr-only">{text(strings.grid.keys)}</p>
+    <ZoomControl shown={shown.length} />
+    <ConceptTable rows={shown} selectedId={map.selectedId} onselect={select} onopen={(id) => { location.hash = `#/concept/${id}`; }} />
+    <SceneCanvas />
   {/if}
 </section>

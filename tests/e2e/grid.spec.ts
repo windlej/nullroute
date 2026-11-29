@@ -23,7 +23,7 @@ function seedCards(conceptId: string, ageDays: number, rating: 'good' | 'easy' =
 }
 
 async function seed(page: Page, rows: object[]): Promise<void> {
-  await page.goto('/');
+  await page.goto('/#/settings');
   await expect(page.locator('h1')).toBeVisible();
   await page.waitForTimeout(300);
   await page.evaluate((cards) => new Promise<void>((resolve) => {
@@ -97,7 +97,7 @@ test('keyboard only: select, read health, mastery, due, read a link, open with E
   await page.goto('/#/grid');
   await expect(page.getByTestId('concept-row').first()).toBeVisible();
   // Tab to the table: the selected row holds the only tab stop.
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 40; i++) {
     await page.keyboard.press('Tab');
     if (await page.evaluate(() => document.activeElement?.getAttribute('data-testid') === 'concept-row')) break;
   }

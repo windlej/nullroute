@@ -16,7 +16,7 @@ function seedCards(conceptId: string, ageDays: number, rating: 'good' | 'easy') 
 }
 
 async function seed(page: Page, cards: object[], reviews: object[]): Promise<void> {
-  await page.goto('/');
+  await page.goto('/#/settings');
   await expect(page.locator('h1')).toBeVisible();
   await page.waitForTimeout(300);
   await page.evaluate(([c, r]) => new Promise<void>((resolve) => {

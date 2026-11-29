@@ -2,9 +2,9 @@
 
 Phase: 3 complete. Tasks check done; CL-039 to CL-054 applied.
 Last gate approved: Phase 3 (tasks check and CL-039 to CL-054, on your instruction to proceed with the recommended options)
-Current task: Group F: T18 next. Blocked: T25b, T51a, T51b, T51c (U01), T27, T28, T29
-Done in loop run: Groups A to D; group E: T23, T24, T50, T25a, T26, T30
-Loop notes: Provisional CL-058, 060, 062 to 065, 067. Auto CL-057, 059, 061, 066. Unverified golden files: none (no golden files written).
+Current task: Stopped: remaining tasks T25b, T27, T28, T29, T51a, T51b, T51c blocked on U01 (docs/pinned-versions.yaml)
+Done in loop run: Groups A to F except blocked. F: T18, T19, T20, T21, T54a, T54b, T54c
+Loop notes: Provisional CL-058, 060, 062 to 065, 067, 068. Auto CL-057, 059, 061, 066. Unverified golden files: none.
 Open questions: README.md still lists a `plans/` folder that CL-033 removed. specs/risks.md questions 1 and 3 (not blocking the slice). From the Phase 1 critique, not yet raised as changes: scoring.md's dashboard lists active outages, lab completion, the R, L, and T contribution, and per-platform coverage with no requirement; the teach-back re-queue ladder in scoring.md has no requirement ID; constitution rule 6 (no accounts) has no requirement. From Phase 2: content-schema.md defines no plan template schema, though CNT-01 and the repo layout name plan templates.
 Open changes: CL-001 (yours to apply; adds the per-concept node_type override)
 Unverified golden files: none

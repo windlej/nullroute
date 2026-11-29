@@ -30,7 +30,7 @@
 </script>
 
 <div class="table-wrap">
-  <table role="grid" aria-label={text(strings.grid.caption)} class="concept-table">
+  <table role="grid" aria-label={text(strings.grid.caption)} aria-describedby="grid-keys" class="concept-table">
     <thead>
       <tr>
         <th scope="col">{text(strings.grid.concept)}</th>

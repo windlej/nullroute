@@ -1,8 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import ExportImport from './ExportImport.svelte';
-  import IntensityDial from '../components/IntensityDial.svelte';
-  import PlainLabelsToggle from '../components/PlainLabelsToggle.svelte';
   import { settings, loadSettings, saveSetting } from '../state/settings.svelte.ts';
   import { preferences } from '../state/preferences.svelte.ts';
   import { mastery } from '../../core/scoring/mastery.ts';
@@ -69,12 +67,6 @@
         {text(p.label)}
       </label>
     {/each}
-  </div>
-
-  <div class="panel settings-block">
-    <h3>{text(strings.settings.appearance)}</h3>
-    <IntensityDial />
-    <PlainLabelsToggle />
   </div>
 
   <ExportImport />

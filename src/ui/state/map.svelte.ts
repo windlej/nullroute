@@ -34,8 +34,20 @@ export const map = $state({
   selectedId: null as string | null,
 });
 
-export async function loadMap(now = Date.now()): Promise<void> {
-  map.status = 'loading';
+let inflight: Promise<void> | null = null;
+let rerun = false;
+
+/** One load at a time: a call during a load asks for another pass, so concurrent callers never double-write outages. */
+export function loadMap(now = Date.now()): Promise<void> {
+  if (inflight) { rerun = true; return inflight; }
+  inflight = (async () => {
+    do { rerun = false; await computeMap(now); } while (rerun);
+  })().finally(() => { inflight = null; });
+  return inflight;
+}
+
+async function computeMap(now: number): Promise<void> {
+  map.status = map.rows.length ? map.status : 'loading';
   try {
     await loadSettings();
     const [bundle, graph] = await Promise.all([loadBundle(), loadGraph()]);

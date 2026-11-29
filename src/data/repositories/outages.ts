@@ -11,7 +11,8 @@ export function outagesRepo(db: NullRouteDb) {
     /** Writes raise and clear transitions (MAP-04a). */
     async apply(changes: OutageChanges, now: number): Promise<void> {
       await db.transaction('rw', db.outages, async () => {
-        for (const o of changes.raised) await db.outages.add({ kind: o.kind, target: o.target, raisedAt: now, clearedAt: null });
+        const open = new Set((await active()).map((r) => keyOf(r.kind, r.target)));
+        for (const o of changes.raised) if (!open.has(o.key)) await db.outages.add({ kind: o.kind, target: o.target, raisedAt: now, clearedAt: null });
         if (changes.cleared.length) {
           for (const row of await active()) {
             if (changes.cleared.includes(keyOf(row.kind, row.target))) await db.outages.update(row.id!, { clearedAt: now });

@@ -91,3 +91,46 @@
   padding: 0.3rem 0.6rem;
   text-align: left;
 }
+
+/* 3D scene host (MAP-05). The canvas is decorative; the table is the accessible view. */
+.scene-host {
+  margin-top: 1rem;
+  border: var(--outline);
+  box-shadow: var(--shadow-hard);
+  background: var(--paper);
+  max-width: 100%;
+}
+
+.scene-host canvas {
+  display: block;
+  width: 100%;
+}
+
+/* Chrome shared by every view: wordmark, nav, appearance controls */
+.chrome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.chrome h1 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.chrome .appearance {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

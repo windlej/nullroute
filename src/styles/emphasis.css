@@ -1,0 +1,18 @@
+/* Emphasis scaling (VOX-07): healthy, locked, unseen, aging, down, in outage. Fill, weight, and size rise
+   together. Healthy is an outline only and never animates. Flat fills and hard shadows only. */
+.emph {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  margin: 0.25rem;
+  font-family: var(--font-code);
+  color: var(--ink);
+  border-style: solid;
+  border-color: var(--ink);
+}
+
+.emph-0 { border-width: 2px; background: transparent; font-size: 0.8rem; }
+.emph-1 { border-width: 2px; border-style: dotted; background: var(--stone); font-size: 0.85rem; }
+.emph-2 { border-width: 2px; border-style: dashed; background: var(--card); font-size: 0.9rem; }
+.emph-3 { border-width: 3px; background: var(--marigold); font-size: 1rem; }
+.emph-4 { border-width: 4px; background: var(--vermilion); font-size: 1.1rem; font-weight: 700; }
+.emph-5 { border-width: 5px; background: var(--vermilion); font-size: 1.2rem; font-weight: 700; box-shadow: 6px 6px 0 var(--ink); }

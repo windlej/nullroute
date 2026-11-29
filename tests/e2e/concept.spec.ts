@@ -37,7 +37,7 @@ test('the concept page shows why it matters, then the three sections in order, t
 });
 
 test('opening a concept page changes no Dexie table (SCR-02)', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#/settings');
   await expect(page.locator('h1')).toBeVisible();
   await page.waitForTimeout(300);
   const before = await rowCounts(page);
