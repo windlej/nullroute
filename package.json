@@ -10,6 +10,7 @@
     "preview": "vite preview --port 4173 --strictPort",
     "lint": "eslint . --ignore-pattern 'tests/fixtures/lint/**'",
     "check": "svelte-check --tsconfig ./tsconfig.json",
+    "pretest": "node scripts/build-content.ts",
     "test": "vitest run",
     "e2e": "npm run build && playwright test",
     "supported:check": "node scripts/generate-supported.ts --check",
