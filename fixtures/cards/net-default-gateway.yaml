@@ -15,6 +15,7 @@
   type: predict-output
   front: Fixture predict-output front for net-default-gateway.
   back: Fixture predict-output back for net-default-gateway.
+  ref: frr-static-routes
 
 - id: card-net-default-gateway-003
   fixture: true

@@ -1,0 +1,104 @@
+// Map state: per-concept health, mastery, and due counts, shared by the 2D list and later the 3D scene
+// (MAP-01, MAP-02, MAP-04a, A11Y-04).
+import { loadBundle, loadGraph } from '../../content/loader.ts';
+import { cardsRepo } from '../../data/repositories/cards.ts';
+import { settingsRepo } from '../../data/repositories/settings.ts';
+import { teachbacksRepo } from '../../data/repositories/teachbacks.ts';
+import { getDb, loadSettings, settings } from './settings.svelte.ts';
+import { syncOutages } from './outages.svelte.ts';
+import { conceptMastery, type LabRunLite } from '../../core/scoring/mastery.ts';
+import { computeHealth, type Health } from '../../core/scoring/health.ts';
+import { studyDayEnd } from '../../core/srs/study-day.ts';
+
+/** A distinct shape per state, so health is never carried by color alone (A11Y-04). */
+export const HEALTH_MARK: Record<Health, string> = {
+  healthy: '●', aging: '◐', down: '✕', locked: '▨', unseen: '✦',
+};
+
+export interface PrereqLink { id: string; title: string; health: Health; H: number | null }
+export interface MapRow {
+  id: string;
+  title: string;
+  domain: string;
+  stage: number;
+  nodeType: string;
+  health: Health;
+  M: number;
+  due: number;
+  prereqs: PrereqLink[];
+}
+
+export const map = $state({
+  status: 'loading' as 'loading' | 'ready' | 'error',
+  rows: [] as MapRow[],
+  selectedId: null as string | null,
+});
+
+export async function loadMap(now = Date.now()): Promise<void> {
+  map.status = 'loading';
+  try {
+    await loadSettings();
+    const [bundle, graph] = await Promise.all([loadBundle(), loadGraph()]);
+    const db = getDb();
+    const stored = Object.fromEntries((await cardsRepo(db).all()).map((c) => [c.cardId, c]));
+    const labRuns = (await db.labRuns.toArray()).map((r): LabRunLite & { conceptsSeen: boolean } => ({ labId: r.labId, hintsUsed: r.hintsUsed, finishedAt: r.finishedAt, conceptsSeen: true }));
+    const tbRepo = teachbacksRepo(db);
+    const labConcepts = Object.fromEntries(bundle.labs.map((l) => [l.id, l.concepts]));
+    const titleOf = Object.fromEntries(bundle.concepts.map((c) => [c.id, c.title]));
+    const end = studyDayEnd(now, settings.rolloverHour);
+    const enabled = settings.enabledPlatforms;
+
+    const per = await Promise.all(graph.nodes.map(async (node) => {
+      const concept = bundle.concepts.find((c) => c.id === node.id)!;
+      const cards = bundle.cards
+        .filter((c) => c.concept === node.id)
+        .map((c) => ({ platform: c.platform, suspended: stored[c.id]?.suspended ?? false, state: stored[c.id] ?? null }));
+      const tb = await tbRepo.latest(node.id);
+      const m = conceptMastery({
+        conceptId: node.id, cards, labRuns, labConcepts,
+        teachback: tb ? { score: tb.score, timestamp: tb.timestamp } : null,
+        hasRubric: (concept.rubric?.key_points.length ?? 0) > 0,
+      }, { now, weights: settings.weights, enabledPlatforms: enabled });
+      const reviewedCard = cards.some((c) => c.state !== null && c.state.lastReview !== null);
+      const labDone = labRuns.some((r) => r.finishedAt !== null && (labConcepts[r.labId] ?? []).includes(node.id));
+      const due = cards.filter((c) => !c.suspended && (c.platform === 'any' || enabled.includes(c.platform))
+        && c.state !== null && c.state.state !== 0 && c.state.due < end).length;
+      return { node, concept, m, seen: reviewedCard || labDone || tb !== undefined, due };
+    }));
+
+    const health = computeHealth(per.map((p) => ({
+      id: p.node.id, prerequisites: p.concept.prerequisites, M: p.m.M, Rseen: p.m.Rseen, seen: p.seen,
+    })));
+    const linkOf = Object.fromEntries(health.links.map((l) => [`${l.from}>${l.to}`, l]));
+
+    map.rows = per.map((p): MapRow => ({
+      id: p.node.id, title: p.concept.title, domain: p.node.domain, stage: p.node.stage, nodeType: p.node.node_type,
+      health: health.nodes[p.node.id]!, M: p.m.M, due: p.due,
+      prereqs: p.concept.prerequisites.filter((q) => q in titleOf).map((q) => {
+        const l = linkOf[`${q}>${p.node.id}`];
+        return { id: q, title: titleOf[q]!, health: l?.health ?? 'unseen', H: l?.H ?? null };
+      }),
+    })).sort((a, b) => a.domain.localeCompare(b.domain) || a.stage - b.stage || a.id.localeCompare(b.id));
+
+    // Outage raise and clear transitions (MAP-04a). A node counts as "was Healthy" once it has been.
+    const sr = settingsRepo(db);
+    const ever = await sr.get<Record<string, boolean>>('everHealthy', {});
+    let changed = false;
+    for (const r of map.rows) if (r.health === 'healthy' && !ever[r.id]) { ever[r.id] = true; changed = true; }
+    if (changed) await sr.set('everHealthy', ever);
+    await syncOutages(db, {
+      deps: Object.fromEntries(per.map((p) => [p.node.id, p.concept.prerequisites])),
+      links: health.links.map((l) => ({ from: l.from, to: l.to, H: l.H })),
+      nodes: per.map((p) => ({ id: p.node.id, M: p.m.M, everHealthy: !!ever[p.node.id] })),
+    }, now);
+
+    if (map.selectedId === null || !map.rows.some((r) => r.id === map.selectedId)) map.selectedId = map.rows[0]?.id ?? null;
+    map.status = 'ready';
+  } catch {
+    map.status = 'error';
+  }
+}
+
+export function select(id: string): void {
+  map.selectedId = id;
+}

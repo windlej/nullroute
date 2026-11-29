@@ -49,6 +49,8 @@ export async function startReview(): Promise<void> {
     cards = Object.fromEntries(bundle.cards.map((c) => [c.id, c]));
     stored = Object.fromEntries((await cardsRepo(db).all()).map((c) => [c.cardId, c]));
     const s = settingsRepo(db);
+    // #/review/<conceptId> limits the queue to one concept (outage fix path, MAP-04c).
+    const m = /^#\/review\/(.+)$/.exec(location.hash);
     const queue = buildQueue(
       bundle.cards.map((c): QueueCard => ({ cardId: c.id, conceptId: c.concept, platform: c.platform, state: stored[c.id] ?? null })),
       {
@@ -56,6 +58,7 @@ export async function startReview(): Promise<void> {
         caps: { reviews: await s.get('reviewCap', 100), newCards: await s.get('newCap', 10) },
         enabledPlatforms: await s.get<string[]>('enabledPlatforms', ['linux', 'frr']),
         rolloverHour: await s.get('rolloverHour', 4),
+        conceptFilter: m ? decodeURIComponent(m[1]!) : undefined,
       },
     );
     review.order = queue.order;

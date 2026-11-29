@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Card } from '../../../core/schema/index.ts';
   import { strings } from '../../strings.ts';
+  import SourceLink from './SourceLink.svelte';
   import { preferences } from '../../state/preferences.svelte.ts';
 
   let { card, revealed, onreveal }: { card: Card; revealed: boolean; onreveal: () => void } = $props();
@@ -16,6 +17,7 @@
       <h3>{text(strings.review.answer)}</h3>
       <p>{card.back}</p>
       {#if card.snippet}<pre><code>{card.snippet.content}</code></pre>{/if}
+      <SourceLink {card} />
     </div>
   {:else}
     <label class="field">

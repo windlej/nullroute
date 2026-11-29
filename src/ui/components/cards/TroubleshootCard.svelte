@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Card } from '../../../core/schema/index.ts';
   import { strings } from '../../strings.ts';
+  import SourceLink from './SourceLink.svelte';
   import { preferences } from '../../state/preferences.svelte.ts';
 
   let { card, stepIndex, stepRevealed, onrevealstep, onnextstep }: {
@@ -21,6 +22,9 @@
     </li>
   {/each}
 </ol>
+{#if stepRevealed && last}
+  <SourceLink {card} />
+{/if}
 {#if !stepRevealed}
   <button type="button" onclick={onrevealstep}>{text(strings.review.revealStep)}</button>
 {:else if !last}

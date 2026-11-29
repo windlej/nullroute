@@ -20,6 +20,15 @@ references:
     placeholder: true
     role: primary
     verified: 2026-11-27
+  - key: rfc-placeholder-gw
+    type: rfc
+    id: 1122
+    title: Placeholder RFC entry
+    section: '3.3.1'
+    url: 'https://example.com/rfc/rfc1122'
+    placeholder: true
+    role: reference
+    verified: 2026-11-27
 open_questions: []
 rubric:
   key_points:

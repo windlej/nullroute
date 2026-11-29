@@ -1,0 +1,93 @@
+/* Grid view: concept list as a table (MAP-02, A11Y-01, A11Y-04). Health is a mark plus a word. */
+.table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.concept-table {
+  border-collapse: collapse;
+  background: var(--card);
+  border: var(--outline);
+  box-shadow: var(--shadow-hard);
+  width: 100%;
+}
+
+.concept-table th,
+.concept-table td {
+  border: 1px solid var(--rule);
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.concept-table th {
+  border-bottom: var(--outline);
+  background: var(--paper);
+}
+
+.concept-table tr.selected {
+  outline: 3px solid var(--cobalt);
+  outline-offset: -3px;
+}
+
+.concept-table tbody tr:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: -3px;
+}
+
+.concept-table ul {
+  margin: 0;
+  padding-left: 1rem;
+}
+
+.mark {
+  display: inline-block;
+  min-width: 1.2em;
+  text-align: center;
+  font-family: var(--font-code);
+}
+
+.health-aging { background: var(--marigold); }
+.health-down { background: var(--vermilion); color: var(--ink); }
+.health-locked { background: var(--stone); }
+.health-unseen { border: 1px dashed var(--ink); }
+
+/* Outages panel (MAP-04b, MAP-04c) */
+.outage-list {
+  list-style: none;
+  padding: 0;
+  max-width: 44rem;
+}
+
+.outage {
+  padding: 1rem;
+  margin: 0 0 1rem;
+}
+
+.outage li a {
+  margin-left: 0.75rem;
+}
+
+.outage h3,
+.outage h4 {
+  margin: 0 0 0.5rem;
+}
+
+/* Dashboard (SCR-04) */
+.dash-block {
+  padding: 1rem;
+  margin: 0 0 1rem;
+  max-width: 44rem;
+}
+
+.dash-block table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.dash-block th,
+.dash-block td {
+  border: 1px solid var(--rule);
+  padding: 0.3rem 0.6rem;
+  text-align: left;
+}

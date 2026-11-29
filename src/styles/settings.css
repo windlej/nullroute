@@ -1,0 +1,43 @@
+/* Settings view (STY-01, STY-02, SRS-02, SCR-01). Flat fills and 2 px ink outlines. */
+.settings-block {
+  padding: 1rem;
+  margin: 0 0 1rem;
+  max-width: 40rem;
+}
+
+.settings-block .field {
+  display: block;
+  margin: 0.5rem 0;
+}
+
+.settings-block .field span {
+  display: block;
+}
+
+.settings-block input[type='number'] {
+  font: inherit;
+  border: var(--outline);
+  background: var(--paper);
+  padding: 0.25rem 0.5rem;
+  width: 8rem;
+}
+
+.settings-block button {
+  font: inherit;
+  background: var(--card);
+  color: var(--ink);
+  border: var(--outline);
+  box-shadow: var(--shadow-hard);
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+}
+
+.settings-block button:focus-visible,
+.settings-block input:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+nav a {
+  margin-right: 1rem;
+}

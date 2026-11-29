@@ -1,0 +1,52 @@
+/* Concept page (CNT-08). */
+.concept-block {
+  padding: 1rem;
+  margin: 0 0 1rem;
+  max-width: 44rem;
+}
+
+.concept-block h2 {
+  font-size: 1.1rem;
+  margin: 1rem 0 0.25rem;
+}
+
+.concept-block .tag {
+  border: var(--outline);
+  padding: 0 0.4rem;
+  background: var(--marigold);
+  font-family: var(--font-code);
+}
+
+.concept-block pre {
+  background: var(--paper);
+  border: var(--outline);
+  padding: 0.5rem;
+  overflow-x: auto;
+}
+
+/* References panel and card Source link (REF-03, REF-04b) */
+.concept-block ul {
+  padding-left: 1.25rem;
+}
+
+.concept-block li {
+  margin: 0.4rem 0;
+}
+
+.concept-block h3,
+.concept-block h4 {
+  margin: 0.5rem 0;
+}
+
+.tag {
+  border: var(--outline);
+  padding: 0 0.4rem;
+  margin-right: 0.35rem;
+  font-family: var(--font-code);
+  background: var(--card);
+}
+
+.source {
+  border-top: 1px solid var(--rule);
+  padding-top: 0.5rem;
+}
