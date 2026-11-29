@@ -15,7 +15,7 @@
 11. **Platform sprawl.** Three roadmap platforms (IOS, Junos, FortiOS) multiply content and driver work. Mitigation: the roadmap gates, vendor-neutral concepts with platform views, and one driver interface.
 12. **Link rot and RFC churn.** Mitigation: verified dates, the link checker, and `obsoleted_by`.
 13. **Copy drifting back to filler.** Mitigation: the strings file, the banned-pattern lint, and the quiet-by-default home.
-14. **Free-tier ceilings.** 500 builds a month, 20,000 files, 25 MiB per file. Mitigation: deploy from main only, the CI budget check (NFR-04), and content bundled into a few files.
+14. **Free-tier ceilings.** 500 builds a month, 20,000 files, 25 MiB per file. Mitigation: deploy from master only, the CI budget check (NFR-04), and content bundled into a few files.
 15. **Synthetic output mistaken for real.** The agent cannot capture Debian 13 or FRR output, so early golden files for both drivers are synthetic. Mitigation: `status: unverified` headers, listed in every drift review, replaced with captured output.
 16. **Reference images drifting back in.** The reference images carry slogans, greetings, and a green fill that conflict with the copy and palette rules. Mitigation: `reference/README.md` lists what to leave behind, the copy lint (VOX-05), and the style lint (STY-05).
 

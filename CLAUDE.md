@@ -21,7 +21,7 @@ The specification is in `specs/`. Start with `specs/README.md`. If code, a promp
 - Platforms: Linux hosts and FRR routers, both on Debian 13, in the initial build. Cisco IOS (IOSv), Junos, and FortiOS are roadmap only: the schema accepts them, with no drivers and no UI.
 - I write all curriculum. You build the platform. Placeholder content goes in `fixtures/` and is marked as fixture. Never write real lessons, cards, rubrics, references, or lab walkthroughs in `content/`.
 - Stack: Vite, TypeScript strict, Svelte 5, three.js used directly, Dexie, ts-fsrs, zod, yaml, Vitest, Playwright. Static site, no backend. Approved dev dependencies are listed in `specs/design.md` (CL-009, CL-040, CL-041). Ask before adding any other dependency.
-- Hosting: Cloudflare Pages, free plan, building from main through its Git integration with preview deployments off. No Workers, Functions, KV, D1, or paid service. GitHub Actions runs checks only and holds no secrets. Keep the deploy under 20,000 files and 25 MiB per file; `npm run build` enforces it.
+- Hosting: Cloudflare Pages, free plan, building from master through its Git integration with preview deployments off. No Workers, Functions, KV, D1, or paid service. GitHub Actions runs checks only and holds no secrets. Keep the deploy under 20,000 files and 25 MiB per file; `npm run build` enforces it.
 - Everything must build, test, and run with no paid service or API key.
 
 ## Hard rules

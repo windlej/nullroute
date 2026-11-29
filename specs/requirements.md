@@ -196,7 +196,7 @@ Format: EARS style (“When X, the system shall Y”). Priority tags: **[MVP]** 
 - **NFR-01b [MVP]** `src/core` shall import nothing from `ui`, `scene`, or `data`, and shall use no DOM or three.js APIs. A lint rule shall enforce it.
 - **NFR-02 [V1]** Playwright shall cover at least: review a card and see health change, complete a lab objective, export then import progress.
 - **NFR-03a [MVP]** The site shall build to static files.
-- **NFR-03b [MVP]** Cloudflare Pages (free plan) shall build and deploy the site from main through its Git integration.
+- **NFR-03b [MVP]** Cloudflare Pages (free plan) shall build and deploy the site from master through its Git integration.
 - **NFR-03c [MVP]** Preview deployments shall be off.
 - **NFR-04a [MVP]** The production deploy shall stay within the Cloudflare Pages free plan: at most 20,000 files, no file over 25 MiB, and a build under 20 minutes.
 - **NFR-04b [MVP]** `npm run build` shall fail when the output reaches 90 percent of the file-count or file-size limit, so the check runs in CI and in the Pages build.

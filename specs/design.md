@@ -10,7 +10,7 @@ Architecture, data model, 3D scene, and lab runtime. Every component here should
 - **Data:** Dexie (IndexedDB), ts-fsrs, zod.
 - **Content build:** a Node script using the `yaml` package (YAML 1.2) for every file. Markdown frontmatter is split off with a small local function, not `gray-matter`. Markdown bodies are rendered to HTML at build time by a hand-written subset renderer in `scripts/markdown.ts` (headings, paragraphs, lists, emphasis, inline and fenced code, https links; raw HTML is escaped). The force-directed layout is hand-written in `scripts/layout.ts`. Neither adds a dependency (CL-041). The script validates, renders, computes the 3D layout, and emits a compiled bundle.
 - **Tests:** Vitest for core, Playwright for end-to-end.
-- **Deploy:** Cloudflare Pages (free plan) builds from main through its Git integration, with GitHub Pages as the fallback.
+- **Deploy:** Cloudflare Pages (free plan) builds from master through its Git integration, with GitHub Pages as the fallback.
 - **Dev dependencies (approved, CL-009):** `@sveltejs/vite-plugin-svelte`, `svelte-check`, ESLint with `typescript-eslint`, `eslint-plugin-svelte`, and an import-boundary rule, Stylelint, `fake-indexeddb`, `@playwright/test`, `@axe-core/playwright`, `yaml`, and `@types/three` (CL-040, CL-041). The font subsetter is chosen at T02 and needs approval then.
 
 ## Hosting on free services
@@ -19,7 +19,7 @@ Target: Cloudflare Pages, free plan. The app is static and keeps progress in the
 
 | Limit | Free plan | What it means here |
 | --- | --- | --- |
-| Builds per month | 500 | Pages builds main only. Preview deployments are off. |
+| Builds per month | 500 | Pages builds master only. Preview deployments are off. |
 | Build timeout | 20 minutes | The content compile and bundle stay far under this. |
 | Concurrent builds | 1 | Pushes queue. |
 | Files per site | 20,000 | Ship content as a few JSON bundles, not one file per card. |
