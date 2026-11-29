@@ -203,6 +203,8 @@ interface LabRuntime {
   exec(session: SessionId, line: string): ExecResult;
   snapshot(): NetworkState;          // serializable, used for grading and tests
   evaluate(): ObjectiveResult[];
+  answer(objectiveId: string, choice: number): void;   // question objectives
+  events(): SimEvent[];              // everything emitted since load or reset
   reset(): void;                     // also clears every session's driver mode
   subscribe(fn: (e: SimEvent) => void): () => void;
 }
@@ -213,7 +215,7 @@ interface ExecResult { stdout: string; stderr: string; exitCode: number; events:
 
 type DropReason =
   | 'no_route' | 'arp_failed' | 'ttl_expired' | 'link_down' | 'vlan_mismatch'
-  | 'filtered_drop' | 'filtered_reject' | 'port_closed' | 'mtu_exceeded';
+  | 'forwarding_off' | 'filtered_drop' | 'filtered_reject' | 'port_closed' | 'mtu_exceeded';
 
 type SimEvent =
   | { t: 'command_run'; tick: number; node: string; driver: ShippedPlatform; command: string }

@@ -58,7 +58,25 @@ export default ts.config(
     rules: ban('scripts import core only.', ...dirs('ui', 'scene', 'data', 'content')),
   },
   {
-    files: ['src/scene/**/*.ts'],
-    rules: ban('scene imports types from core only.', ...dirs('ui', 'data', 'content')),
+    files: ['src/scene/**/*.ts', 'tests/fixtures/lint/scene/**/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [
+          { group: dirs('ui', 'data', 'content'), message: 'scene imports types from core only.' },
+          { group: ['**/core/lab/**', '!**/core/lab/runtime.ts'], message: 'scene reaches the simulator only through core/lab/runtime.ts (LAB-07).' },
+        ],
+      }],
+    },
+  },
+  {
+    // ui reaches the simulator only through the LabRuntime module (LAB-07)
+    files: ['src/ui/**/*.ts', 'src/ui/**/*.svelte', 'tests/fixtures/lint/ui/**/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [
+          { group: ['**/core/lab/**', '!**/core/lab/runtime.ts'], message: 'ui reaches the simulator only through core/lab/runtime.ts (LAB-07).' },
+        ],
+      }],
+    },
   },
 );
