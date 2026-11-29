@@ -1,4 +1,5 @@
 <script lang="ts">
+  import WindowFrame from '../components/WindowFrame.svelte';
   import { loadBundle } from '../../content/loader.ts';
   import type { Bundle } from '../../core/schema/index.ts';
   import { preferences } from '../state/preferences.svelte.ts';
@@ -15,23 +16,22 @@
   });
 </script>
 
-<section>
-  <h2 class="display">{text(strings.labs.title)}</h2>
+<section class="sheet">
   {#if status === 'loading'}
-    <p>{text(strings.labs.loading)}</p>
+    <p class="wide">{text(strings.labs.loading)}</p>
   {:else if status === 'error'}
-    <div class="panel" role="alert">
+    <div class="panel wide" role="alert">
       <p>{text(strings.labs.loadError.what)}</p>
       <p>{text(strings.labs.loadError.where)}</p>
       <p>{text(strings.labs.loadError.fix)}</p>
     </div>
   {:else if labs.length === 0}
-    <div class="panel">
+    <WindowFrame title={text(strings.labs.title)} level={2}>
       <p>{text(strings.labs.empty.text)}</p>
       <p><a href="#/grid">{text(strings.labs.empty.action)}</a></p>
-    </div>
+    </WindowFrame>
   {:else}
-    <div class="panel labs-table-wrap">
+    <WindowFrame title={text(strings.labs.title)} level={2} class="labs-table-wrap wide">
       <table class="labs-table" data-testid="labs-table">
         <thead>
           <tr>
@@ -52,6 +52,6 @@
           {/each}
         </tbody>
       </table>
-    </div>
+    </WindowFrame>
   {/if}
 </section>

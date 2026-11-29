@@ -9,6 +9,8 @@ test('a fresh profile has linux and frr enabled (PLT-02c)', async ({ page }) => 
 test('with frr disabled, frr cards are not queued and frr views do not show (PLT-06)', async ({ page }) => {
   await page.goto('/#/settings');
   await page.getByLabel('New cards per day').fill('50');
+  await page.getByLabel('New cards per day').blur();
+  await page.waitForTimeout(300);
   await page.goto('/#/review');
   await page.reload();
   await expect(page.getByText(/Card 1 of 15\b/)).toBeVisible();

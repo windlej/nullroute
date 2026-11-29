@@ -1,4 +1,5 @@
 <script lang="ts">
+  import WindowFrame from '../components/WindowFrame.svelte';
   import { loadBundle } from '../../content/loader.ts';
   import { exportProgress } from '../../data/export.ts';
   import { importProgress } from '../../data/import.ts';
@@ -51,8 +52,7 @@
   }
 </script>
 
-<section class="panel settings-block">
-  <h3>{text(strings.exportImport.heading)}</h3>
+<WindowFrame title={text(strings.exportImport.heading)} class="settings-block">
   <button type="button" onclick={doExport}>{text(strings.exportImport.export)}</button>
   <label class="field">
     <span>{text(strings.exportImport.import)}</span>
@@ -71,4 +71,4 @@
       <p><code>{detail}</code></p>
     </div>
   {/if}
-</section>
+</WindowFrame>

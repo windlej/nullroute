@@ -41,7 +41,7 @@ The rest stays free by staying local. Tests run on your machine or in GitHub Act
 /specs        the specification (this folder)
 /prompts      one prompt per SDD step
 /content      your curriculum: domains.yaml, concepts, platform views, cards, labs, blueprints, plan-templates
-/fixtures     sample content for the vertical slice
+/fixtures     sample content for the vertical slice; fixtures/progress holds the dev:demo progress file (DEV-01)
 /scripts      build-time content compiler, validators, layout, build checks, link checker
 /src
   /core       pure TS: schema, srs, scoring, planner, graph, lab/sim, lab/shell, lab/drivers (linux, frr)

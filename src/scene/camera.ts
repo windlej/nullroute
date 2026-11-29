@@ -1,6 +1,7 @@
-// Zoom levels and camera framing (MAP-03). The camera moves only on user input.
+// Zoom levels and camera framing (MAP-03, MAP-11). The camera moves only on user input or a layout change.
 export type Zoom = { level: 'all' } | { level: 'domain'; domain: string } | { level: 'concept'; concept: string };
 interface P { id: string; domain: string; x: number; y: number; z: number }
+export interface Rect { x: number; y: number; w: number; h: number }
 
 export function visibleSet(zoom: Zoom, nodes: P[], links: { from: string; to: string }[]): Set<string> {
   if (zoom.level === 'all') return new Set(nodes.map((n) => n.id));

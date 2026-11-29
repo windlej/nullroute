@@ -55,7 +55,7 @@ All fills are solid. Verify contrast with a checker: 4.5:1 for body text, 3:1 fo
 - **Outlined pill bands** (2 px ink outline, 14 px radius) running live status values as tickers: `DUE 23 · OUTAGES 3 · BLAST 7 · STREAK 12D`. Values only, never slogans. They pause on hover and focus.
 - **Grid cells:** panels separated by shared 2 px rules, like the status row in the poster reference.
 - **Hard offset shadows:** a solid ink copy offset 4 px right and down, zero blur.
-- **Retro window frames:** title bar with a label and three square buttons, flat fill, heavy outline.
+- **Retro window frames:** title bar with a label and three square buttons, flat fill, heavy outline. The first button collapses the window; the other two are ornaments in the MVP (STY-08).
 - **Dither and checker patches** (8 px pixel checker) as fills for count bars and badges.
 - **Concentric line art:** rings around a node, one ring per due card up to 8, with a count label past 8, so the ornament carries data.
 - **Four-point sparkle** glyph marks unseen or new items.
@@ -71,6 +71,8 @@ All fills are solid. Verify contrast with a checker: 4.5:1 for body text, 3:1 fo
 - Links are thin ink lines. Packets are small ink octahedra.
 - Domain clusters are outlined wire cages, like racks. Stage sets height.
 - The camera moves only on user input. There is no idle drift.
+- The scene is full-bleed behind the Grid and the Review queue, with windows over it; the camera fits the graph into the area the windows leave free (MAP-11).
+- Hover or focus highlights a concept's prerequisites and dependents and dims the rest in 3 steps (MAP-08). A stored review sends a packet to dependents, hop by hop (MAP-09).
 - No post-processing.
 
 ## Health states (never color alone)

@@ -2,6 +2,7 @@
 
 :root.intensity-0 {
   --shadow-hard: none;
+  --shadow-hard-sm: none;
 }
 
 .panel {

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import WindowFrame from '../components/WindowFrame.svelte';
   import { lab, openLab, resetLab } from '../state/lab.svelte.ts';
   import Terminal from '../components/lab/Terminal.svelte';
   import ObjectivesPanel from '../components/lab/ObjectivesPanel.svelte';
@@ -26,18 +27,16 @@
       <p>{text(strings.lab.notFound.fix)}</p>
     </div>
   {:else}
-    <h2 class="display">{lab.def.title}</h2>
-    <p class="lab-meta">{text(strings.lab.stage)} {lab.def.stage} · {lab.def.est_minutes} {text(strings.lab.minutes)}</p>
-    <div class="panel lab-block">
+    <WindowFrame title={lab.def.title} level={2} class="lab-block">
+      {#snippet extra()}{text(strings.lab.stage)} {lab.def!.stage} · {lab.def!.est_minutes} {text(strings.lab.minutes)}{/snippet}
       <h3>{text(strings.lab.story)}</h3>
       <p class="story">{lab.def.story}</p>
-    </div>
-    <div class="panel lab-block lab-visual">
-      <h3>{text(strings.lab.topology)}</h3>
+    </WindowFrame>
+    <WindowFrame title={text(strings.lab.topology)} class="lab-block lab-visual">
       <Topology2D />
       <h3>{text(strings.lab.scene3d)}</h3>
       <LabScene />
-    </div>
+    </WindowFrame>
     <div class="lab-grid">
       <div class="lab-main">
         <div role="group" class="lab-tabs" aria-label={text(strings.lab.terminals)}>
@@ -55,13 +54,13 @@
       <div class="lab-side">
         <ObjectivesPanel />
         {#if lab.complete}
-          <div class="panel lab-block" role="status" data-testid="lab-complete">
+          <WindowFrame title={text(strings.lab.completeTitle)} class="lab-block" role="status" testid="lab-complete">
             <p>{text(strings.lab.complete)}</p>
             {#if lab.def.walkthrough}
               <h3>{text(strings.lab.walkthrough)}</h3>
               <p class="story">{lab.def.walkthrough}</p>
             {/if}
-          </div>
+          </WindowFrame>
         {/if}
         <HintLadder />
         <ReferencesPanel concept={lab.def.references} views={[]} />

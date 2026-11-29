@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node scripts/build-content.ts && vite",
     "build:content": "node scripts/build-content.ts",
-    "build": "node scripts/generate-supported.ts && npm run lint:copy && npm run lint:style && npm run lint:tokens && node scripts/build-content.ts --production && vite build && node scripts/budget-check.ts",
+    "build": "node scripts/generate-supported.ts && npm run lint:copy && npm run lint:style && npm run lint:tokens && node scripts/build-content.ts --production && vite build && node scripts/budget-check.ts && node scripts/demo-exclusion-check.ts",
     "preview": "vite preview --port 4173 --strictPort",
     "lint": "eslint . --ignore-pattern 'tests/fixtures/lint/**'",
     "check": "svelte-check --tsconfig ./tsconfig.json",
@@ -17,7 +17,8 @@
     "lint:style": "stylelint 'src/**/*.css' && node scripts/no-style-blocks.ts",
     "replay": "node scripts/solution-replay.ts",
     "lint:core-tests": "node scripts/core-test-files-check.ts",
-    "lint:tokens": "node scripts/token-hue-check.ts"
+    "lint:tokens": "node scripts/token-hue-check.ts",
+    "dev:demo": "node scripts/build-content.ts && vite --mode demo"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

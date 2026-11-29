@@ -1,6 +1,8 @@
 <script lang="ts">
   import '../styles/fonts.css';
   import '../styles/tokens.css';
+  import '../styles/controls.css';
+  import '../styles/window.css';
   import '../styles/intensity.css';
   import '../styles/review.css';
   import '../styles/settings.css';
@@ -11,6 +13,7 @@
   import '../styles/lab.css';
   import '../styles/supported.css';
   import '../styles/labs.css';
+  import '../styles/layout.css';
   import './state/motion.svelte.ts';
   import { onMount } from 'svelte';
   import IntensityDial from './components/IntensityDial.svelte';
@@ -33,11 +36,25 @@
   import { parseRoute } from './router.ts';
   import { preferences } from './state/preferences.svelte.ts';
   import { strings } from './strings.ts';
+  import SceneStage from './components/SceneStage.svelte';
+  import { layout, sceneWanted } from './state/layout.svelte.ts';
+  import { map, loadMap } from './state/map.svelte.ts';
+  import { untrack } from 'svelte';
+  import { reviewEvents } from './state/review.svelte.ts';
+  import { propagate } from './state/propagation.svelte.ts';
 
   let hash = $state(typeof location === 'undefined' ? '' : location.hash);
   let ready = $state(false);
   const route = $derived(parseRoute(hash));
   const text = (v: { themed: string; plain: string }) => (preferences.plainLabels ? v.plain : v.themed);
+  const navItems = [
+    { view: 'grid', href: '#/grid', label: strings.nav.grid },
+    { view: 'review', href: '#/review', label: strings.nav.review },
+    { view: 'outages', href: '#/outages', label: strings.nav.outages },
+    { view: 'labs', href: '#/labs', label: strings.nav.labs },
+    { view: 'dashboard', href: '#/dashboard', label: strings.nav.dashboard },
+    { view: 'settings', href: '#/settings', label: strings.nav.settings },
+  ] as const;
 
   onMount(() => {
     void (async () => {
@@ -49,51 +66,72 @@
     })();
   });
 
+  // The scene mounts once the 2D list has rendered (MAP-05) and stays mounted, hidden, on views without it.
+  let sceneMounted = $state(false);
+  const showScene = $derived(ready && sceneWanted(route.view));
+  $effect(() => { if (showScene && map.status === 'ready') sceneMounted = true; });
+  const demo = import.meta.env.MODE === 'demo';
+
+  // Each stored review sends packets to the concept's dependents (MAP-09). Here, so leaving the view keeps it going.
+  let lastSeq = reviewEvents.seq;
+  $effect(() => {
+    const seq = reviewEvents.seq;
+    if (seq === lastSeq) return;
+    lastSeq = seq;
+    const concept = reviewEvents.concept;
+    untrack(() => { void propagate(concept, map.rows, () => loadMap()); });
+  });
+
   $effect(() => { if (ready) rememberView(hash); });
   $effect(() => { if (ready) { void hash; void refreshStatus(); } });
 </script>
 
 <svelte:window onhashchange={() => (hash = location.hash)} />
 
-<main>
+<div class="app" data-view={route.view} data-scene={showScene} data-narrow={layout.narrow}>
+  {#if sceneMounted}<SceneStage shown={showScene} />{/if}
   <header class="chrome">
-    <h1 class="display">{text(strings.app.name)}</h1>
-    <nav>
-      <a href="#/grid">{text(strings.nav.grid)}</a>
-      <a href="#/dashboard">{text(strings.nav.dashboard)}</a>
-      <a href="#/labs">{text(strings.nav.labs)}</a>
-      <a href="#/outages">{text(strings.nav.outages)}</a>
-      <a href="#/review">{text(strings.nav.review)}</a>
-      <a href="#/settings">{text(strings.nav.settings)}</a>
-    </nav>
-    <div class="appearance">
-      <IntensityDial />
-      <PlainLabelsToggle />
+    {#if ready}<TickerBand />{/if}
+    <div class="mast">
+      <h1 class="wordmark display">{text(strings.app.name)}</h1>
+      {#if ready}<StatusStrip />{/if}
+    </div>
+    <div class="bar">
+      <nav class="navcells" aria-label={text(strings.nav.group)}>
+        {#each navItems as n (n.view)}
+          <a href={n.href} aria-current={route.view === n.view ? 'page' : undefined}>{text(n.label)}</a>
+        {/each}
+      </nav>
+      {#if demo}<span class="sticker" data-testid="demo-sticker">{text(strings.app.demo)}</span>{/if}
+      <div class="appearance">
+        <IntensityDial />
+        <PlainLabelsToggle />
+      </div>
     </div>
   </header>
-  {#if ready}
-    <StatusStrip />
-    <TickerBand />
-    {#if route.view === 'grid'}
-      <Grid />
-    {:else if route.view === 'review'}
-      <Review />
-    {:else if route.view === 'dashboard'}
-      <Dashboard />
-    {:else if route.view === 'outages'}
-      <OutagesPanel />
-    {:else if route.view === 'settings'}
-      <Settings />
-    {:else if route.view === 'concept'}
-      <Concept id={route.id} />
-    {:else if route.view === 'teachback'}
-      <TeachBack id={route.id} />
-    {:else if route.view === 'lab'}
-      <Lab id={route.id} />
-    {:else if route.view === 'supported'}
-      <Supported />
-    {:else if route.view === 'labs'}
-      <Labs />
+  <main class="desk">
+    {#if ready}
+      {#if route.view === 'grid'}
+        <Grid />
+      {:else if route.view === 'review'}
+        <Review />
+      {:else if route.view === 'dashboard'}
+        <Dashboard />
+      {:else if route.view === 'outages'}
+        <OutagesPanel />
+      {:else if route.view === 'settings'}
+        <Settings />
+      {:else if route.view === 'concept'}
+        <Concept id={route.id} />
+      {:else if route.view === 'teachback'}
+        <TeachBack id={route.id} />
+      {:else if route.view === 'lab'}
+        <Lab id={route.id} />
+      {:else if route.view === 'supported'}
+        <Supported />
+      {:else if route.view === 'labs'}
+        <Labs />
+      {/if}
     {/if}
-  {/if}
-</main>
+  </main>
+</div>

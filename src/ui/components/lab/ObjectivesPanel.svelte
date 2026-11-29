@@ -1,4 +1,5 @@
 <script lang="ts">
+  import WindowFrame from '../WindowFrame.svelte';
   import { answer, lab, objectiveText, questionFor } from '../../state/lab.svelte.ts';
   import { preferences } from '../../state/preferences.svelte.ts';
   import { strings } from '../../strings.ts';
@@ -6,8 +7,7 @@
   const text = (v: { themed: string; plain: string }) => (preferences.plainLabels ? v.plain : v.themed);
 </script>
 
-<div class="panel lab-block" data-testid="objectives-panel">
-  <h3>{text(strings.lab.objectives)}</h3>
+<WindowFrame title={text(strings.lab.objectives)} class="lab-block" testid="objectives-panel">
   <ul class="objectives">
     {#each lab.objectives as o (o.id)}
       {@const q = o.kind === 'question' ? questionFor(o.id) : null}
@@ -25,4 +25,4 @@
       </li>
     {/each}
   </ul>
-</div>
+</WindowFrame>

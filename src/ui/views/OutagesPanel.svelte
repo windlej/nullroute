@@ -1,4 +1,5 @@
 <script lang="ts">
+  import WindowFrame from '../components/WindowFrame.svelte';
   import { loadBundle } from '../../content/loader.ts';
   import { map, loadMap } from '../state/map.svelte.ts';
   import { outages } from '../state/outages.svelte.ts';
@@ -23,45 +24,46 @@
   const largest = $derived(outages.active.reduce((m, o) => Math.max(m, o.blastRadius), 0));
 </script>
 
-<section>
-  <h2 class="display">{text(strings.outages.title)}</h2>
+<section class="sheet outages-sheet">
   {#if map.status === 'error'}
-    <div class="panel" role="alert">
+    <div class="panel wide" role="alert">
       <p>{text(strings.outages.loadError.what)}</p>
       <p>{text(strings.outages.loadError.where)}</p>
       <p>{text(strings.outages.loadError.fix)}</p>
     </div>
-  {:else if map.status === 'ready' && bundle}
-    <p role="status" data-testid="outage-summary">{outages.active.length} {text(strings.outages.count)}, {text(strings.outages.largest)} {largest}</p>
-    {#if outages.active.length === 0}
-      <div class="panel">
-        <p>{text(strings.outages.empty.text)}</p>
-        <a href="#/grid">{text(strings.outages.empty.action)}</a>
-      </div>
-    {:else}
-      <ol class="outage-list">
-        {#each outages.active as o (o.key)}
-          <li class="panel outage" data-testid="outage" data-blast={o.blastRadius}>
-            <h3>
-              {text(o.kind === 'link' ? strings.outages.kindLink : strings.outages.kindNode)}:
-              {concepts(o).map(titleOf).join(' > ')}
-            </h3>
-            <p>{text(strings.outages.blast)}: <span data-testid="blast">{o.blastRadius}</span></p>
-            <h4>{text(strings.outages.fix)}</h4>
-            <ul>
-              {#each concepts(o) as c (c)}
-                <li>
-                  <span>{titleOf(c)}</span>
-                  <a href={`#/review/${c}`}>{text(strings.outages.review)} ({dueOf(c)} {text(strings.outages.due)})</a>
-                  {#each labsOf(c) as l (l.id)}
-                    <a href={`#/lab/${l.id}`}>{text(strings.outages.lab)}: {l.title}</a>
-                  {/each}
-                  {#if hasRubric(c)}
-                    <a href={`#/teachback/${c}`}>{text(strings.outages.teachback)}</a>
-                  {/if}
-                </li>
-              {/each}
-            </ul>
+  {:else}
+    <WindowFrame title={text(strings.outages.title)} level={2} class="wide">
+      {#if map.status === 'ready' && bundle}
+        <p role="status" data-testid="outage-summary">{outages.active.length} {text(strings.outages.count)}, {text(strings.outages.largest)} {largest}</p>
+        {#if outages.active.length === 0}
+          <p>{text(strings.outages.empty.text)}</p>
+          <a class="button" href="#/grid">{text(strings.outages.empty.action)}</a>
+        {/if}
+      {/if}
+    </WindowFrame>
+    {#if map.status === 'ready' && bundle && outages.active.length > 0}
+      <ol class="outage-list wide">
+        {#each outages.active as o, n (o.key)}
+          <li data-testid="outage" data-blast={o.blastRadius}>
+            <WindowFrame title={`${text(o.kind === 'link' ? strings.outages.kindLink : strings.outages.kindNode)}: ${concepts(o).map(titleOf).join(' > ')}`} class="outage">
+              {#snippet extra()}<span class="outage-no">{String(n + 1).padStart(2, '0')}</span>{/snippet}
+              <p class="blast-line">{text(strings.outages.blast)}: <span class="bignum" data-testid="blast">{o.blastRadius}</span></p>
+              <h4>{text(strings.outages.fix)}</h4>
+              <ul class="fixes">
+                {#each concepts(o) as c (c)}
+                  <li>
+                    <span class="fix-concept">{titleOf(c)}</span>
+                    <a class="button primary" href={`#/review/${c}`}>{text(strings.outages.review)} ({dueOf(c)} {text(strings.outages.due)})</a>
+                    {#each labsOf(c) as l (l.id)}
+                      <a class="button" href={`#/lab/${l.id}`}>{text(strings.outages.lab)}: {l.title}</a>
+                    {/each}
+                    {#if hasRubric(c)}
+                      <a class="button" href={`#/teachback/${c}`}>{text(strings.outages.teachback)}</a>
+                    {/if}
+                  </li>
+                {/each}
+              </ul>
+            </WindowFrame>
           </li>
         {/each}
       </ol>

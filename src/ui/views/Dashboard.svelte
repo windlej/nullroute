@@ -1,4 +1,5 @@
 <script lang="ts">
+  import WindowFrame from '../components/WindowFrame.svelte';
   import { dashboard, loadDashboard } from '../state/dashboard.svelte.ts';
   import { preferences } from '../state/preferences.svelte.ts';
   import { strings } from '../strings.ts';
@@ -7,21 +8,19 @@
   $effect(() => { void loadDashboard(); });
 </script>
 
-<section>
-  <h2 class="display">{text(strings.dashboard.title)}</h2>
+<section class="sheet" aria-labelledby="dash-title">
+  <h2 id="dash-title" class="sr-only">{text(strings.dashboard.title)}</h2>
   {#if dashboard.status === 'error'}
-    <div class="panel" role="alert">
+    <div class="panel wide" role="alert">
       <p>{text(strings.dashboard.loadError.what)}</p>
       <p>{text(strings.dashboard.loadError.where)}</p>
       <p>{text(strings.dashboard.loadError.fix)}</p>
     </div>
   {:else if dashboard.status === 'ready'}
-    <div class="panel dash-block">
-      <h3>{text(strings.dashboard.streak)}</h3>
-      <p><output data-testid="streak">{dashboard.streak}</output> {text(strings.dashboard.days)}</p>
-    </div>
-    <div class="panel dash-block">
-      <h3>{text(strings.dashboard.domains)}</h3>
+    <WindowFrame title={text(strings.dashboard.streak)} class="dash-block">
+      <p class="bignum"><output data-testid="streak">{dashboard.streak}</output> <span>{text(strings.dashboard.days)}</span></p>
+    </WindowFrame>
+    <WindowFrame title={text(strings.dashboard.domains)} class="dash-block">
       <table>
         <thead><tr><th scope="col">{text(strings.grid.domain)}</th><th scope="col">{text(strings.grid.mastery)}</th><th scope="col">{text(strings.dashboard.concepts)}</th></tr></thead>
         <tbody>
@@ -30,9 +29,8 @@
           {/each}
         </tbody>
       </table>
-    </div>
-    <div class="panel dash-block">
-      <h3>{text(strings.dashboard.weakest)}</h3>
+    </WindowFrame>
+    <WindowFrame title={text(strings.dashboard.weakest)} class="dash-block">
       {#if dashboard.weakest.length === 0}
         <p>{text(strings.dashboard.weakestEmpty.text)}</p>
         <a href="#/review">{text(strings.dashboard.weakestEmpty.action)}</a>
@@ -43,6 +41,6 @@
           {/each}
         </ol>
       {/if}
-    </div>
+    </WindowFrame>
   {/if}
 </section>

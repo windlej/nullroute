@@ -1,8 +1,6 @@
 /* Concept page (CNT-08). */
 .concept-block {
-  padding: 1rem;
-  margin: 0 0 1rem;
-  max-width: 44rem;
+  min-width: 0;
 }
 
 .concept-block h2 {

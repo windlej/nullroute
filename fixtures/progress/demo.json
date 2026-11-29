@@ -1,0 +1,31 @@
+{
+  "fixture": true,
+  "marker": "NULL ROUTE DEMO FIXTURE",
+  "note": "Fixture. Synthetic progress for npm run dev:demo only. Times are offsets in days before load time. Not real study data.",
+  "cards": [
+    { "cardId": "card-net-arp-001", "reviewedDaysAgo": 1, "stability": 60, "dueInDays": 40 },
+    { "cardId": "card-net-arp-002", "reviewedDaysAgo": 1, "stability": 60, "dueInDays": 40 },
+    { "cardId": "card-net-arp-003", "reviewedDaysAgo": 2, "stability": 60, "dueInDays": 40 },
+    { "cardId": "card-net-default-gateway-001", "reviewedDaysAgo": 12, "stability": 4, "dueInDays": -6 },
+    { "cardId": "card-net-default-gateway-002", "reviewedDaysAgo": 12, "stability": 4, "dueInDays": -6 },
+    { "cardId": "card-net-default-gateway-003", "reviewedDaysAgo": 6, "stability": 4, "dueInDays": 2 },
+    { "cardId": "card-net-ipv4-addressing-001", "reviewedDaysAgo": 150, "stability": 0.4, "dueInDays": -149 },
+    { "cardId": "card-net-ipv4-addressing-002", "reviewedDaysAgo": 150, "stability": 0.4, "dueInDays": -149 },
+    { "cardId": "card-net-ipv4-addressing-003", "reviewedDaysAgo": 120, "stability": 0.4, "dueInDays": -119 }
+  ],
+  "reviews": [
+    { "cardId": "card-net-arp-001", "daysAgo": 1, "rating": "good" },
+    { "cardId": "card-net-arp-003", "daysAgo": 2, "rating": "good" },
+    { "cardId": "card-net-default-gateway-003", "daysAgo": 3, "rating": "hard" },
+    { "cardId": "card-net-default-gateway-001", "daysAgo": 4, "rating": "good" }
+  ],
+  "labRuns": [
+    { "labId": "lab-dead-air", "finishedDaysAgo": 2, "hintsUsed": 0 }
+  ],
+  "teachbacks": [
+    { "conceptId": "net-arp", "daysAgo": 1, "score": 1 }
+  ],
+  "settings": [
+    { "key": "everHealthy", "value": { "net-ipv4-addressing": true, "net-arp": true } }
+  ]
+}

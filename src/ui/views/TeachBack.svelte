@@ -1,4 +1,5 @@
 <script lang="ts">
+  import WindowFrame from '../components/WindowFrame.svelte';
   import { conceptPage, openConcept } from '../state/concept.svelte.ts';
   import { getDb } from '../state/settings.svelte.ts';
   import { teachbacksRepo } from '../../data/repositories/teachbacks.ts';
@@ -33,17 +34,15 @@
   }
 </script>
 
-<section>
-  <h2 class="display">{text(strings.teachback.title)}{conceptPage.concept ? `: ${conceptPage.concept.title}` : ''}</h2>
+<section class="sheet">
+  <WindowFrame title={`${text(strings.teachback.title)}${conceptPage.concept ? `: ${conceptPage.concept.title}` : ''}`} level={2} class="concept-block wide">
   {#if conceptPage.status === 'ready' && conceptPage.concept}
     {@const rubric = conceptPage.concept.rubric}
     {#if !rubric || rubric.key_points.length === 0}
-      <div class="panel concept-block">
-        <p>{text(strings.teachback.noRubric.text)}</p>
-        <a href={`#/concept/${id}`}>{text(strings.teachback.noRubric.action)}</a>
-      </div>
+      <p>{text(strings.teachback.noRubric.text)}</p>
+      <a class="button" href={`#/concept/${id}`}>{text(strings.teachback.noRubric.action)}</a>
     {:else}
-      <div class="panel concept-block">
+      <div>
         <p>{text(strings.teachback.prompt)}</p>
         <label class="field">
           <span>{text(strings.teachback.explanation)}</span>
@@ -83,4 +82,5 @@
       <p>{text(strings.concept.notFound.fix)}</p>
     </div>
   {/if}
+  </WindowFrame>
 </section>

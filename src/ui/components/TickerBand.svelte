@@ -2,6 +2,7 @@
   import { readouts } from '../state/status.svelte.ts';
   import { preferences } from '../state/preferences.svelte.ts';
   import { strings } from '../strings.ts';
+  import FlipNumber from './FlipNumber.svelte';
 
   const text = (v: { themed: string; plain: string }) => (preferences.plainLabels ? v.plain : v.themed);
   const labels = {
@@ -10,12 +11,14 @@
     blast: [strings.status.blast, strings.status.blastUnit],
     streak: [strings.status.streak, strings.status.streakUnit],
   } as const;
-  const line = $derived(readouts().map((r) => `${text(labels[r.id][0])} ${r.value} ${text(labels[r.id][1])}`).join(' · '));
+  const rs = $derived(readouts());
+  const SEP = ' · ';
+  const SP = ' ';
 </script>
 
 <!-- A pause target: it stops on hover and on focus (VOX-08). The strip above carries the same values for assistive technology. -->
 <!-- The band takes focus so that focus pauses it (VOX-08). -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div class="ticker" data-testid="ticker" tabindex="0" role="group" aria-label={text(strings.status.group)}>
-  <span class="ticker-track" data-testid="ticker-track">{line} · {line} · {line}</span>
+  <span class="ticker-track" data-testid="ticker-track">{#each [0, 1, 2] as k (k)}{#each rs as r, i (r.id)}{text(labels[r.id][0])}{SP}<FlipNumber value={r.value} />{SP}{text(labels[r.id][1])}{i < rs.length - 1 || k < 2 ? SEP : ''}{/each}{/each}</span>
 </div>

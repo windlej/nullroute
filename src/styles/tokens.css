@@ -11,10 +11,12 @@
 
   --outline: 2px solid var(--ink);
   --shadow-hard: 4px 4px 0 var(--ink);
+  --shadow-hard-sm: 3px 3px 0 var(--ink);
 
   --font-display: 'NR Pixel Display', monospace;
   --font-body: 'Archivo', system-ui, sans-serif;
   --font-code: 'JetBrains Mono', ui-monospace, monospace;
+  --font-label: 'NR Pixel Display', ui-monospace, monospace;
 
   color-scheme: light;
 }

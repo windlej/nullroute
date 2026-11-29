@@ -2,6 +2,7 @@
   import { readouts } from '../state/status.svelte.ts';
   import { preferences } from '../state/preferences.svelte.ts';
   import { strings } from '../strings.ts';
+  import FlipNumber from './FlipNumber.svelte';
 
   const text = (v: { themed: string; plain: string }) => (preferences.plainLabels ? v.plain : v.themed);
   const labels = {
@@ -14,6 +15,6 @@
 
 <ul class="status-strip" aria-label={text(strings.status.group)} data-testid="status-strip">
   {#each readouts() as r (r.id)}
-    <li data-testid="readout" data-id={r.id}>{text(labels[r.id][0])} <b>{r.value}</b> {text(labels[r.id][1])}</li>
+    <li data-testid="readout" data-id={r.id} data-hot={(r.id === 'outages' || r.id === 'blast') && r.value > 0}><span class="k">{text(labels[r.id][0])}</span> <FlipNumber value={r.value} /> <span class="u">{text(labels[r.id][1])}</span></li>
   {/each}
 </ul>

@@ -31,6 +31,11 @@ export interface StringGroup {
 export const strings = {
   app: {
     name: { kind: 'label', themed: 'NULL ROUTE', plain: 'Null Route' },
+    demo: { kind: 'label', themed: 'FIXTURE DATA', plain: 'Fixture data' },
+  },
+  window: {
+    collapse: { kind: 'label', themed: 'Collapse', plain: 'Collapse' },
+    expand: { kind: 'label', themed: 'Expand', plain: 'Expand' },
   },
   dial: {
     group: { kind: 'label', themed: 'Intensity', plain: 'Intensity' },
@@ -39,6 +44,7 @@ export const strings = {
     static: { kind: 'label', themed: 'Static', plain: 'Static' },
   },
   nav: {
+    group: { kind: 'label', themed: 'Views', plain: 'Views' },
     home: { kind: 'label', themed: 'Home', plain: 'Home' },
     review: { kind: 'label', themed: 'Review queue', plain: 'Review' },
     settings: { kind: 'label', themed: 'Settings', plain: 'Settings' },
@@ -83,6 +89,7 @@ export const strings = {
   },
   settings: {
     title: { kind: 'label', themed: 'Settings', plain: 'Settings' },
+    limitsHeading: { kind: 'label', themed: 'Limits', plain: 'Limits' },
     reviewCap: { kind: 'label', themed: 'Reviews per day', plain: 'Reviews per day' },
     newCap: { kind: 'label', themed: 'New cards per day', plain: 'New cards per day' },
     rollover: { kind: 'label', themed: 'Study day starts at hour (0 to 23)', plain: 'Study day starts at hour (0 to 23)' },
@@ -114,6 +121,8 @@ export const strings = {
     due: { kind: 'label', themed: 'Due', plain: 'Due' },
     prerequisites: { kind: 'label', themed: 'Prerequisites', plain: 'Prerequisites' },
     none: { kind: 'label', themed: 'None', plain: 'None' },
+    relPrereq: { kind: 'label', themed: 'Prerequisite', plain: 'Prerequisite' },
+    relDependent: { kind: 'label', themed: 'Dependent', plain: 'Dependent' },
     keys: { kind: 'instruction', themed: 'Arrow keys move between concepts. Enter opens the selected concept.', plain: 'Arrow keys move between concepts. Enter opens the selected concept.' },
     loading: { kind: 'label', themed: 'Loading content', plain: 'Loading content' },
     empty: {
@@ -188,6 +197,17 @@ export const strings = {
     concept: { kind: 'label', themed: 'One concept', plain: 'One concept' },
     domainFilter: { kind: 'label', themed: 'Domain', plain: 'Domain' },
     shown: { kind: 'label', themed: 'concepts shown', plain: 'concepts shown' },
+    filters: { kind: 'label', themed: 'Filters', plain: 'Filters' },
+    scene: { kind: 'label', themed: 'Scene', plain: 'Scene' },
+    list: { kind: 'label', themed: 'List', plain: 'List' },
+    viewSwitch: { kind: 'label', themed: 'Show', plain: 'Show' },
+  },
+  forecast: {
+    label: { kind: 'label', themed: 'Forecast, no reviews', plain: 'Forecast with no reviews' },
+    days: { kind: 'label', themed: 'days ahead', plain: 'days ahead' },
+    daysShort: { kind: 'label', themed: 'D', plain: 'days' },
+    outages: { kind: 'label', themed: 'outages', plain: 'outages' },
+    sticker: { kind: 'label', themed: 'FORECAST', plain: 'Forecast' },
   },
   status: {
     group: { kind: 'label', themed: 'Status', plain: 'Status' },
@@ -307,6 +327,7 @@ export const strings = {
     reset: { kind: 'label', themed: 'Reset lab', plain: 'Reset lab' },
     resetNote: { kind: 'label', themed: 'Reset restores the starting state and clears the terminals. Hints stay revealed.', plain: 'Reset restores the starting state and clears the terminals. Hints stay revealed.' },
     complete: { kind: 'label', themed: 'All objectives met. Run recorded.', plain: 'All objectives met. Run recorded.' },
+    completeTitle: { kind: 'label', themed: 'Run complete', plain: 'Run complete' },
     walkthrough: { kind: 'label', themed: 'Walkthrough', plain: 'Walkthrough' },
     story: { kind: 'label', themed: 'Ticket', plain: 'Ticket' },
     topology: { kind: 'label', themed: 'Topology', plain: 'Topology' },

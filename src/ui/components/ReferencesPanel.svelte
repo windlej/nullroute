@@ -1,4 +1,5 @@
 <script lang="ts">
+  import WindowFrame from './WindowFrame.svelte';
   import type { Reference } from '../../core/schema/index.ts';
   import { preferences } from '../state/preferences.svelte.ts';
   import { strings } from '../strings.ts';
@@ -18,8 +19,7 @@
   ]);
 </script>
 
-<div class="panel concept-block" data-testid="references-panel">
-  <h3>{text(strings.references.heading)}</h3>
+<WindowFrame title={text(strings.references.heading)} class="concept-block" testid="references-panel">
   {#each roles as role (role.id)}
     {@const group = entries.filter((e) => e.role === role.id)}
     {#if group.length}
@@ -38,4 +38,4 @@
       </ul>
     {/if}
   {/each}
-</div>
+</WindowFrame>

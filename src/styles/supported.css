@@ -1,8 +1,6 @@
 /* Supported-command page (LAB-14). */
 .supported-block {
-  padding: 1rem;
-  margin: 0 0 1rem;
-  max-width: 44rem;
+  min-width: 0;
 }
 
 .supported-block h3,

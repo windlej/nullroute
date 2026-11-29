@@ -10,7 +10,7 @@ export const sparkFrame = (t: number): number => Math.floor(t * SPARK_STEPS_PER_
 export function buildSparks(midpoints: { x: number; y: number; z: number }[]): Group {
   const g = new Group();
   for (const m of midpoints) {
-    const s = 1.4;
+    const s = 3;
     const geo = new BufferGeometry();
     geo.setAttribute('position', new Float32BufferAttribute([-s, 0, 0, s, 0, 0, 0, -s, 0, 0, s, 0], 3));
     const sp = new LineSegments(geo, new LineBasicMaterial({ color: 0xff3b1f }));

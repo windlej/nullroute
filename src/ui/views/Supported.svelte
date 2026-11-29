@@ -1,4 +1,5 @@
 <script lang="ts">
+  import WindowFrame from '../components/WindowFrame.svelte';
   import { supported, openSupported } from '../state/supported.svelte.ts';
   import { preferences } from '../state/preferences.svelte.ts';
   import { strings } from '../strings.ts';
@@ -7,19 +8,18 @@
   $effect(() => { void openSupported(); });
 </script>
 
-<section>
-  <h2 class="display">{text(strings.supported.title)}</h2>
+<section class="sheet">
   {#if supported.status === 'loading'}
-    <p>{text(strings.supported.loading)}</p>
+    <p class="wide">{text(strings.supported.loading)}</p>
   {:else if supported.status === 'error' || !supported.data}
-    <div class="panel" role="alert">
+    <div class="panel wide" role="alert">
       <p>{text(strings.supported.loadError.what)}</p>
       <p>{text(strings.supported.loadError.where)}</p>
       <p>{text(strings.supported.loadError.fix)}</p>
     </div>
   {:else}
     {@const d = supported.data}
-    <div class="panel supported-block">
+    <WindowFrame title={text(strings.supported.title)} level={2} class="supported-block">
       <p data-testid="supported-status">{text(strings.supported.status)}: {d.status}</p>
       <p>{text(strings.supported.note)}</p>
       <h3>{text(strings.supported.versions)}</h3>
@@ -28,17 +28,15 @@
         <li>iputils: {d.versions.iputils}</li>
         <li>frr: {d.versions.frr}</li>
       </ul>
-    </div>
-    <div class="panel supported-block" data-testid="supported-linux">
-      <h3>{text(strings.supported.linux)}</h3>
+    </WindowFrame>
+    <WindowFrame title={text(strings.supported.linux)} class="supported-block" testid="supported-linux">
       <ul>
         {#each d.linux as c (c.usage)}
           <li><code>{c.usage}</code>: {c.description}</li>
         {/each}
       </ul>
-    </div>
-    <div class="panel supported-block" data-testid="supported-frr">
-      <h3>{text(strings.supported.frr)}</h3>
+    </WindowFrame>
+    <WindowFrame title={text(strings.supported.frr)} class="supported-block" testid="supported-frr">
       {#each d.frr as m (m.mode)}
         <h4>{m.mode}</h4>
         <ul>
@@ -47,6 +45,6 @@
           {/each}
         </ul>
       {/each}
-    </div>
+    </WindowFrame>
   {/if}
 </section>

@@ -1,7 +1,11 @@
 /* Review view (SRS-04, SRS-05). Flat fills, 2 px ink outlines, hard shadows only. */
 .card-view {
-  padding: 1rem;
   max-width: 40rem;
+}
+
+.card-type {
+  font: 12px/1.2 var(--font-label);
+  text-transform: uppercase;
 }
 
 .card-type {
@@ -28,31 +32,13 @@
 
 .card-view button,
 .confidence button {
-  font: inherit;
-  background: var(--card);
-  color: var(--ink);
-  border: var(--outline);
-  box-shadow: var(--shadow-hard);
-  padding: 0.35rem 0.75rem;
   margin: 0.25rem 0.5rem 0.25rem 0;
-  cursor: pointer;
-}
-
-.card-view button[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--paper);
 }
 
 .card-view button:focus-visible,
 a:focus-visible {
   outline: 3px solid var(--cobalt);
   outline-offset: 2px;
-}
-
-.card-view button:disabled {
-  border-style: dashed;
-  box-shadow: none;
-  cursor: default;
 }
 
 .field {
@@ -63,10 +49,6 @@ a:focus-visible {
 .field textarea {
   display: block;
   width: 100%;
-  box-sizing: border-box;
-  font: inherit;
-  border: var(--outline);
-  background: var(--paper);
 }
 
 .steps {

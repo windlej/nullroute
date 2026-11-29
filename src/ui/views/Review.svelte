@@ -1,4 +1,5 @@
 <script lang="ts">
+  import WindowFrame from '../components/WindowFrame.svelte';
   import { onMount } from 'svelte';
   import RecallCard from '../components/cards/RecallCard.svelte';
   import PredictCard from '../components/cards/PredictCard.svelte';
@@ -7,6 +8,8 @@
   import { review, startReview, reveal, revealStep, nextStep, rate, setConfidence, answerComplete } from '../state/review.svelte.ts';
   import { preferences } from '../state/preferences.svelte.ts';
   import { strings } from '../strings.ts';
+  import { trackFree } from '../state/layout.svelte.ts';
+
   import type { Rating } from '../../core/srs/fsrs.ts';
 
   const text = (v: { themed: string; plain: string }) => (preferences.plainLabels ? v.plain : v.themed);
@@ -26,8 +29,9 @@
   onMount(() => { void startReview(); });
 </script>
 
-<section>
-  <h2 class="display">{text(strings.review.title)}</h2>
+<section class="review-view">
+<div class="col-left">
+<WindowFrame title={text(strings.review.title)} level={2} class="review-window" testid="review-window">
   {#if review.status === 'loading'}
     <p>{text(strings.review.loading)}</p>
   {:else if review.status === 'error'}
@@ -37,16 +41,14 @@
       <p>{text(strings.review.loadError.fix)}</p>
     </div>
   {:else if review.status === 'empty'}
-    <div class="panel">
-      <p>{text(strings.review.empty.text)}</p>
-      <a href="#/">{text(strings.review.empty.action)}</a>
-    </div>
+    <p>{text(strings.review.empty.text)}</p>
+    <a class="button" href="#/">{text(strings.review.empty.action)}</a>
   {:else if review.current}
     <p class="meta">
       {text(strings.review.progress)} {review.index + 1} {text(strings.review.of)} {review.order.length}
       {#if review.isNew}<span class="tag">{text(strings.review.newTag)}</span>{/if}
     </p>
-    <div class="panel card-view">
+    <div class="card-view">
       <p class="card-type" data-testid="card-type">{text(typeLabel)}</p>
       {#if review.current.type === 'recall'}
         <RecallCard card={review.current} revealed={review.revealed} onreveal={reveal} />
@@ -67,4 +69,8 @@
       {/if}
     </div>
   {/if}
+</WindowFrame>
+</div>
+<!-- The scene shows here; a stored review sends packets to dependents (MAP-09). -->
+<div class="free-area" aria-hidden="true" {@attach trackFree}></div>
 </section>

@@ -45,7 +45,11 @@ export type NullRouteDb = Dexie & {
   meta: EntityTable<MetaRow, 'key'>;
 };
 
-export function openDb(name = 'nullroute'): NullRouteDb {
+let defaultName = 'nullroute';
+/** dev:demo switches every later openDb() call to its own database (DEV-01). */
+export function setDefaultDbName(name: string): void { defaultName = name; }
+
+export function openDb(name = defaultName): NullRouteDb {
   const db = new Dexie(name) as NullRouteDb;
   db.version(1).stores({
     cards: 'cardId, due',

@@ -5,10 +5,11 @@ import { cardsRepo } from '../../data/repositories/cards.ts';
 import { settingsRepo } from '../../data/repositories/settings.ts';
 import { teachbacksRepo } from '../../data/repositories/teachbacks.ts';
 import { getDb, loadSettings, settings } from './settings.svelte.ts';
-import { syncOutages } from './outages.svelte.ts';
+import { syncOutages, outages } from './outages.svelte.ts';
 import { conceptMastery, type LabRunLite } from '../../core/scoring/mastery.ts';
 import { computeHealth, type Health } from '../../core/scoring/health.ts';
 import { studyDayEnd } from '../../core/srs/study-day.ts';
+import type { ForecastInput } from '../../core/scoring/forecast.ts';
 
 /** A distinct shape per state, so health is never carried by color alone (A11Y-04). */
 export const HEALTH_MARK: Record<Health, string> = {
@@ -33,6 +34,14 @@ export const map = $state({
   rows: [] as MapRow[],
   selectedId: null as string | null,
 });
+
+/** Inputs for the forecast (MAP-10), refreshed with every map load. Kept raw: read through forecastSource(). */
+let source: ForecastInput | null = null;
+const sourceVersion = $state({ n: 0 });
+export function forecastSource(): ForecastInput | null {
+  void sourceVersion.n;
+  return source;
+}
 
 let inflight: Promise<void> | null = null;
 let rerun = false;
@@ -75,7 +84,7 @@ async function computeMap(now: number): Promise<void> {
       const labDone = labRuns.some((r) => r.finishedAt !== null && (labConcepts[r.labId] ?? []).includes(node.id));
       const due = cards.filter((c) => !c.suspended && (c.platform === 'any' || enabled.includes(c.platform))
         && c.state !== null && c.state.state !== 0 && c.state.due < end).length;
-      return { node, concept, m, seen: reviewedCard || labDone || tb !== undefined, due };
+      return { node, concept, m, cards, tb, seen: reviewedCard || labDone || tb !== undefined, due };
     }));
 
     const health = computeHealth(per.map((p) => ({
@@ -103,6 +112,17 @@ async function computeMap(now: number): Promise<void> {
       links: health.links.map((l) => ({ from: l.from, to: l.to, H: l.H })),
       nodes: per.map((p) => ({ id: p.node.id, M: p.m.M, everHealthy: !!ever[p.node.id] })),
     }, now);
+
+    source = {
+      now, labRuns, labConcepts, weights: { ...settings.weights }, enabledPlatforms: [...enabled],
+      active: outages.active.map((o) => ({ key: o.key, kind: o.kind, target: o.target })),
+      concepts: per.map((p) => ({
+        id: p.node.id, prerequisites: p.concept.prerequisites, cards: p.cards,
+        teachback: p.tb ? { score: p.tb.score, timestamp: p.tb.timestamp } : null,
+        hasRubric: (p.concept.rubric?.key_points.length ?? 0) > 0, seen: p.seen, everHealthy: !!ever[p.node.id],
+      })),
+    };
+    sourceVersion.n += 1;
 
     if (map.selectedId === null || !map.rows.some((r) => r.id === map.selectedId)) map.selectedId = map.rows[0]?.id ?? null;
     map.status = 'ready';

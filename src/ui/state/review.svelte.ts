@@ -24,6 +24,9 @@ export const review = $state({
   busy: false,
 });
 
+/** One entry per stored review, for the map's packet propagation (MAP-09). */
+export const reviewEvents = $state({ seq: 0, concept: '' });
+
 let db: NullRouteDb | null = null;
 let cards: Record<string, Card> = {};
 let stored: Record<string, StoredCard> = {};
@@ -107,6 +110,8 @@ export async function rate(rating: Rating): Promise<void> {
     await cardsRepo(db).put(row);
     await reviewsRepo(db).add({ cardId: c.id, timestamp: reviewedAt, rating, responseMs, confidence: review.confidence });
     stored[c.id] = row;
+    reviewEvents.concept = c.concept;
+    reviewEvents.seq += 1;
     review.index += 1;
     show();
   } finally {

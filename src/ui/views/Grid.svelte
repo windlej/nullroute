@@ -1,21 +1,29 @@
 <script lang="ts">
-  import SceneCanvas from '../components/SceneCanvas.svelte';
+  import WindowFrame from '../components/WindowFrame.svelte';
   import ZoomControl from '../components/ZoomControl.svelte';
+  import ForecastScrubber from '../components/ForecastScrubber.svelte';
+  import { forecastState, projectedRows } from '../state/forecast.svelte.ts';
+  import { propagatedRows } from '../state/propagation.svelte.ts';
   import { visibleIds } from '../state/selection.svelte.ts';
   import ConceptTable from '../components/ConceptTable.svelte';
   import { map, loadMap, select } from '../state/map.svelte.ts';
+  import { outages } from '../state/outages.svelte.ts';
+  import { layout, trackFree } from '../state/layout.svelte.ts';
   import { preferences } from '../state/preferences.svelte.ts';
   import { strings } from '../strings.ts';
 
   const text = (v: { themed: string; plain: string }) => (preferences.plainLabels ? v.plain : v.themed);
-  const shown = $derived(map.rows.filter((r) => visibleIds().has(r.id)));
+  const shown = $derived(propagatedRows(projectedRows(map.rows)).filter((r) => visibleIds().has(r.id)));
+  const titleOf = $derived(Object.fromEntries(map.rows.map((r) => [r.id, r.title])));
+  const dueOf = $derived(Object.fromEntries(map.rows.map((r) => [r.id, r.due])));
+  const ends = (o: { kind: 'link' | 'node'; target: string }) => (o.kind === 'link' ? o.target.split('>') : [o.target]);
   $effect(() => { void loadMap(); });
 </script>
 
-<section>
-  <h2 class="display">{text(strings.grid.title)}</h2>
+<!-- Windows float over the full-bleed scene (MAP-11). The middle column is left free for the graph. -->
+<section class="grid-view" data-scene-open={layout.sceneOpen}>
   {#if map.status === 'loading'}
-    <p>{text(strings.grid.loading)}</p>
+    <p class="wide">{text(strings.grid.loading)}</p>
   {:else if map.status === 'error'}
     <div class="panel" role="alert">
       <p>{text(strings.grid.loadError.what)}</p>
@@ -23,14 +31,47 @@
       <p>{text(strings.grid.loadError.fix)}</p>
     </div>
   {:else if map.rows.length === 0}
-    <div class="panel">
+    <WindowFrame title={text(strings.grid.title)} level={2}>
       <p>{text(strings.grid.empty.text)}</p>
       <p>{text(strings.grid.empty.action)}</p>
-    </div>
+    </WindowFrame>
   {:else}
     <p id="grid-keys" class="sr-only">{text(strings.grid.keys)}</p>
-    <ZoomControl shown={shown.length} />
-    <ConceptTable rows={shown} selectedId={map.selectedId} onselect={select} onopen={(id) => { location.hash = `#/concept/${id}`; }} />
-    <SceneCanvas />
+    {#if layout.narrow}
+      <div class="view-switch segmented" role="group" aria-label={text(strings.zoom.viewSwitch)}>
+        <button type="button" aria-pressed={!layout.sceneOpen} onclick={() => (layout.sceneOpen = false)}>{text(strings.zoom.list)}</button>
+        <button type="button" aria-pressed={layout.sceneOpen} onclick={() => (layout.sceneOpen = true)}>{text(strings.zoom.scene)}</button>
+      </div>
+    {/if}
+    <div class="col-left">
+      <WindowFrame title={text(strings.grid.title)} level={2} class="list-window">
+        {#snippet extra()}{#if forecastState.days > 0}<span class="sticker" data-testid="forecast-sticker">{text(strings.forecast.sticker)} +{forecastState.days}</span> {/if}{shown.length} / {map.rows.length}{/snippet}
+        <ConceptTable rows={shown} selectedId={map.selectedId} onselect={select} onopen={(id) => { location.hash = `#/concept/${id}`; }} />
+      </WindowFrame>
+    </div>
+    <div class="free-area" aria-hidden="true" {@attach trackFree}></div>
+    <div class="col-right">
+      <WindowFrame title={text(strings.zoom.filters)} class="filters-window">
+        <ZoomControl shown={shown.length} />
+        <ForecastScrubber />
+      </WindowFrame>
+      <WindowFrame title={text(strings.outages.title)} class="outages-window" testid="grid-outages">
+        {#snippet extra()}<span class="count-badge" data-hot={outages.active.length > 0}>{outages.active.length}</span>{/snippet}
+        {#if outages.active.length === 0}
+          <p>{text(strings.outages.empty.text)}</p>
+        {:else}
+          <ol class="mini-outages">
+            {#each outages.active as o, n (o.key)}
+              <li>
+                <span class="outage-no">{String(n + 1).padStart(2, '0')}</span>
+                <span class="mini-title">{text(o.kind === 'link' ? strings.outages.kindLink : strings.outages.kindNode)}: {ends(o).map((c) => titleOf[c] ?? c).join(' > ')}</span>
+                <span class="mini-blast">{text(strings.outages.blast)} <b>{o.blastRadius}</b></span>
+                <a class="button primary" href={`#/review/${ends(o)[0]}`}>{text(strings.outages.review)} ({dueOf[ends(o)[0]!] ?? 0} {text(strings.outages.due)})</a>
+              </li>
+            {/each}
+          </ol>
+        {/if}
+      </WindowFrame>
+    </div>
   {/if}
 </section>

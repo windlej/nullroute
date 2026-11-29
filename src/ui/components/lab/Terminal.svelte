@@ -23,7 +23,7 @@
 </script>
 
 {#if term}
-  <div class="terminal panel">
+  <div class="terminal">
     <!-- A scrollable log must be focusable for keyboard scrolling (A11Y-01). -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <pre class="term-log" role="log" tabindex="0" aria-label={text(strings.lab.terminalOutput)} bind:this={log} data-testid="terminal-output">{#each term.lines as l, i (i)}<span class={`term-${l.kind}`}>{l.text.endsWith('\n') || l.kind === 'in' ? l.text.replace(/\n$/, '') : l.text}

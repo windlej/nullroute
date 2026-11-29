@@ -1,4 +1,5 @@
 <script lang="ts">
+  import WindowFrame from '../WindowFrame.svelte';
   import { lab } from '../../state/lab.svelte.ts';
   import { preferences } from '../../state/preferences.svelte.ts';
   import { strings } from '../../strings.ts';
@@ -6,8 +7,7 @@
   const text = (v: { themed: string; plain: string }) => (preferences.plainLabels ? v.plain : v.themed);
 </script>
 
-<div class="panel lab-block">
-  <h3 id="trace-heading">{text(strings.lab.trace)}</h3>
+<WindowFrame title={text(strings.lab.trace)} titleId="trace-heading" landmark={false} class="lab-block">
   <p><small>{text(strings.lab.traceNote)}</small></p>
   <!-- A scrollable list must be focusable for keyboard scrolling (A11Y-01). -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -31,4 +31,4 @@
       {/each}
     {/if}
   </div>
-</div>
+</WindowFrame>

@@ -5,24 +5,59 @@
 }
 
 .concept-table {
-  border-collapse: collapse;
-  background: var(--card);
-  border: var(--outline);
-  box-shadow: var(--shadow-hard);
   width: 100%;
+  table-layout: fixed;
+  border: 0;
+  font-size: 13px;
 }
 
-.concept-table th,
-.concept-table td {
-  border: 1px solid var(--rule);
-  padding: 0.4rem 0.6rem;
-  text-align: left;
-  vertical-align: top;
+/* Fixed column shares so the table fits its window without a clipped column. */
+.concept-table th:nth-child(1) { width: 30%; }
+.concept-table th:nth-child(2) { width: 19%; }
+.concept-table th:nth-child(3) { width: 17%; }
+.concept-table th:nth-child(4) { width: 9%; }
+.concept-table th:nth-child(5) { width: 25%; }
+
+.concept-table td,
+.concept-table th {
+  padding-inline: 0.45rem;
+  overflow-wrap: anywhere;
+}
+
+.concept-table td[data-testid='prereqs'] {
+  font-size: 12px;
 }
 
 .concept-table th {
-  border-bottom: var(--outline);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.concept-table td {
+  vertical-align: top;
+}
+
+.concept-table tbody tr {
+  cursor: pointer;
+}
+
+.concept-table tbody tr:hover {
   background: var(--paper);
+}
+
+.concept-table th {
+  overflow-wrap: anywhere;
+}
+
+.c-meta {
+  display: block;
+  font: 11px/1.4 var(--font-code);
+  color: var(--ink-mid);
+}
+
+.list-window > .window-body {
+  padding: 0;
 }
 
 .concept-table tr.selected {
@@ -54,32 +89,59 @@
 
 /* Outages panel (MAP-04b, MAP-04c) */
 .outage-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
+  gap: 1.25rem;
   list-style: none;
+  margin: 0;
   padding: 0;
-  max-width: 44rem;
 }
 
-.outage {
-  padding: 1rem;
-  margin: 0 0 1rem;
-}
-
-.outage li a {
-  margin-left: 0.75rem;
-}
-
-.outage h3,
 .outage h4 {
-  margin: 0 0 0.5rem;
+  margin: 0.75rem 0 0.5rem;
+  font: 12px/1.3 var(--font-label);
+  text-transform: uppercase;
+}
+
+.blast-line {
+  margin: 0;
+  font: 12px/1.3 var(--font-label);
+  text-transform: uppercase;
+}
+
+.fixes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fixes li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.fix-concept {
+  flex-basis: 100%;
+  font-weight: 700;
+}
+
+.outage-no {
+  display: inline-block;
+  padding: 0.15rem 0.35rem;
+  color: var(--ink);
+  background: var(--vermilion);
+  border: 2px solid var(--ink);
+}
+
+.bignum {
+  font: 28px/1 var(--font-label);
 }
 
 /* Dashboard (SCR-04) */
-.dash-block {
-  padding: 1rem;
-  margin: 0 0 1rem;
-  max-width: 44rem;
-}
-
 .dash-block table {
   border-collapse: collapse;
   width: 100%;
@@ -92,40 +154,6 @@
   text-align: left;
 }
 
-/* 3D scene host (MAP-05). The canvas is decorative; the table is the accessible view. */
-.scene-host {
-  margin-top: 1rem;
-  border: var(--outline);
-  box-shadow: var(--shadow-hard);
-  background: var(--paper);
-  max-width: 100%;
-}
-
-.scene-host canvas {
-  display: block;
-  width: 100%;
-}
-
-/* Chrome shared by every view: wordmark, nav, appearance controls */
-.chrome {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1.5rem;
-  margin-bottom: 1rem;
-}
-
-.chrome h1 {
-  margin: 0;
-  font-size: 1.1rem;
-}
-
-.chrome .appearance {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-}
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -133,4 +161,29 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Highlight and dim (MAP-08): each step is a fixed level, set by the stepped focus state; no easing. */
+.concept-table tbody tr[data-dim='1'] { opacity: 0.8; }
+.concept-table tbody tr[data-dim='2'] { opacity: 0.6; }
+.concept-table tbody tr[data-dim='3'] { opacity: 0.4; }
+.node-label[data-dim='1'] { opacity: 0.8; }
+.node-label[data-dim='2'] { opacity: 0.6; }
+.node-label[data-dim='3'] { opacity: 0.4; }
+
+.c-title {
+  position: relative;
+}
+
+/* Overlays the cell corner, so showing it never reflows the row under the pointer. */
+.rel-tag {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  padding: 0 0.3rem;
+  font: 12px/1.4 var(--font-label);
+  text-transform: uppercase;
+  color: var(--card);
+  background: var(--ink);
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import WindowFrame from '../components/WindowFrame.svelte';
   import { conceptPage, openConcept } from '../state/concept.svelte.ts';
   import ReferencesPanel from '../components/ReferencesPanel.svelte';
   import { preferences } from '../state/preferences.svelte.ts';
@@ -10,46 +11,46 @@
   $effect(() => { void openConcept(id); });
 </script>
 
-<section>
+<section class="sheet">
   {#if conceptPage.status === 'loading'}
     <p>{text(strings.concept.loading)}</p>
   {:else if conceptPage.status !== 'ready' || !conceptPage.concept}
-    <div class="panel" role="alert">
+    <div class="panel wide" role="alert">
       <p>{text(strings.concept.notFound.what)} <code>{id}</code></p>
       <p>{text(strings.concept.notFound.where)}</p>
       <p>{text(strings.concept.notFound.fix)}</p>
     </div>
   {:else}
     {@const c = conceptPage.concept}
-    <h2 class="display">{c.title}</h2>
-    {#if c.rubric}
-      <p><a href={`#/teachback/${c.id}`}>{text(strings.teachback.link)}</a></p>
-    {/if}
-    <div class="panel concept-block">
+    <WindowFrame title={c.title} level={2} class="concept-block wide">
       <h3>{text(strings.concept.whyItMatters)}</h3>
       <p data-testid="why-it-matters">{c.why_it_matters}</p>
-    </div>
-    <div class="panel concept-block" data-testid="concept-body">
-      <!-- eslint-disable-next-line svelte/no-at-html-tags -- build-time renderer escapes raw HTML (CNT-08) -->
-      {@html c.body_html}
-    </div>
+      {#if c.rubric}
+        <p><a class="button" href={`#/teachback/${c.id}`}>{text(strings.teachback.link)}</a></p>
+      {/if}
+      <div data-testid="concept-body">
+        <!-- eslint-disable-next-line svelte/no-at-html-tags -- build-time renderer escapes raw HTML (CNT-08) -->
+        {@html c.body_html}
+      </div>
+    </WindowFrame>
     {#if conceptPage.labs.length > 0}
-      <div class="panel concept-block" data-testid="concept-labs">
-        <h3>{text(strings.concept.labs)}</h3>
+      <WindowFrame title={text(strings.concept.labs)} class="concept-block" testid="concept-labs">
         <ul>
           {#each conceptPage.labs as l (l.id)}
             <li><a href={`#/lab/${l.id}`}>{l.title}</a></li>
           {/each}
         </ul>
-      </div>
+      </WindowFrame>
     {/if}
     <ReferencesPanel concept={c.references} views={conceptPage.views} />
     {#each conceptPage.views as v (v.platform)}
-      <div class="panel concept-block" data-testid="platform-view">
-        <p><span class="tag" data-testid="platform-tag">{v.platform}</span> <small>{v.release}</small></p>
-        <!-- eslint-disable-next-line svelte/no-at-html-tags -- build-time renderer escapes raw HTML (CNT-08) -->
-        {@html v.body_html}
-      </div>
+      <WindowFrame title={`${v.platform} ${v.release}`} class="concept-block">
+        <div data-testid="platform-view">
+          <p><span class="tag" data-testid="platform-tag">{v.platform}</span> <small>{v.release}</small></p>
+          <!-- eslint-disable-next-line svelte/no-at-html-tags -- build-time renderer escapes raw HTML (CNT-08) -->
+          {@html v.body_html}
+        </div>
+      </WindowFrame>
     {/each}
   {/if}
 </section>

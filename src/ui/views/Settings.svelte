@@ -1,4 +1,5 @@
 <script lang="ts">
+  import WindowFrame from '../components/WindowFrame.svelte';
   import { onMount } from 'svelte';
   import ExportImport from './ExportImport.svelte';
   import { settings, loadSettings, saveSetting } from '../state/settings.svelte.ts';
@@ -24,10 +25,10 @@
   onMount(() => { void loadSettings(); });
 </script>
 
-<section>
-  <h2 class="display">{text(strings.settings.title)}</h2>
+<section class="sheet" aria-labelledby="settings-title">
+  <h2 id="settings-title" class="sr-only">{text(strings.settings.title)}</h2>
 
-  <div class="panel settings-block">
+  <WindowFrame title={text(strings.settings.limitsHeading)} class="settings-block">
     <label class="field">
       <span>{text(strings.settings.reviewCap)}</span>
       <input type="number" min="0" max="9999" bind:value={settings.reviewCap} onchange={() => saveSetting('reviewCap', settings.reviewCap)} />
@@ -40,10 +41,9 @@
       <span>{text(strings.settings.rollover)}</span>
       <input type="number" min="0" max="23" bind:value={settings.rolloverHour} onchange={() => saveSetting('rolloverHour', settings.rolloverHour)} />
     </label>
-  </div>
+  </WindowFrame>
 
-  <div class="panel settings-block">
-    <h3>{text(strings.settings.weightsHeading)}</h3>
+  <WindowFrame title={text(strings.settings.weightsHeading)} class="settings-block">
     <label class="field">
       <span>{text(strings.settings.weightR)}</span>
       <input type="number" min="0" max="1" step="0.05" bind:value={settings.weights.r} onchange={() => saveSetting('weights', { ...settings.weights })} />
@@ -57,17 +57,16 @@
       <input type="number" min="0" max="1" step="0.05" bind:value={settings.weights.t} onchange={() => saveSetting('weights', { ...settings.weights })} />
     </label>
     <p>{text(strings.settings.example)}: <output data-testid="mastery-example">{example}</output></p>
-  </div>
+  </WindowFrame>
 
-  <div class="panel settings-block">
-    <h3>{text(strings.settings.platformsHeading)}</h3>
+  <WindowFrame title={text(strings.settings.platformsHeading)} class="settings-block">
     {#each platforms as p (p.id)}
       <label class="field">
         <input type="checkbox" checked={settings.enabledPlatforms.includes(p.id)} onchange={(e) => togglePlatform(p.id, e.currentTarget.checked)} />
         {text(p.label)}
       </label>
     {/each}
-  </div>
+  </WindowFrame>
 
   <ExportImport />
 </section>

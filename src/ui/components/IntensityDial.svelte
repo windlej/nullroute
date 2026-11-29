@@ -10,7 +10,7 @@
   const text = (v: { themed: string; plain: string }) => (preferences.plainLabels ? v.plain : v.themed);
 </script>
 
-<div role="group" aria-label={text(strings.dial.group)}>
+<div class="segmented" role="group" aria-label={text(strings.dial.group)}>
   {#each levels as { level, label } (level)}
     <button type="button" aria-pressed={preferences.intensity === level} onclick={() => (preferences.intensity = level)}>
       {text(label)}

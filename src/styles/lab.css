@@ -5,9 +5,7 @@
 }
 
 .lab-block {
-  padding: 1rem;
-  margin: 0 0 1rem;
-  max-width: 44rem;
+  margin: 0 0 1.25rem;
 }
 
 .lab-block h3 {
@@ -30,28 +28,6 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   margin: 0 0 0.5rem;
-}
-
-.lab button {
-  font: inherit;
-  background: var(--card);
-  color: var(--ink);
-  border: var(--outline);
-  box-shadow: var(--shadow-hard);
-  padding: 0.35rem 0.75rem;
-  margin: 0.25rem 0.5rem 0.25rem 0;
-  cursor: pointer;
-}
-
-.lab button[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.lab button:disabled {
-  border-style: dashed;
-  box-shadow: none;
-  cursor: default;
 }
 
 .lab button:focus-visible,

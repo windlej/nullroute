@@ -143,6 +143,10 @@ Format: EARS style (“When X, the system shall Y”). Priority tags: **[MVP]** 
 - **MAP-04c [MVP]** Each outage shall offer the fix paths in `scoring.md`: review the concept’s due cards, run its lab, or redo its teach-back.
 - **MAP-05 [MVP]** three.js and the scene code shall ship in a separate chunk that is requested only after the 2D view has rendered.
 - **MAP-07 [MVP]** The 3D view shall show each concept node's type as a mesh shape, taken from its domain's `default_node_type`.
+- **MAP-08 [MVP]** When the user hovers or keyboard-focuses a concept, in the scene or in the list, the system shall highlight its transitive prerequisites and its transitive dependents (blast radius) and dim every other node and link, in the scene and in the list. Highlight and dim transitions shall be stepped: 3 steps at 4 steps per second, no easing. Under reduced motion the change is instant.
+- **MAP-09 [MVP]** When a review is stored, the system shall send a packet from the reviewed concept along each link to its dependents, hop by hop through its transitive dependents, at 4 steps per hop and 4 steps per second. Each dependent's displayed health, in the scene and in the list, shall update when its packet arrives. Under reduced motion no packet is drawn and every state changes at once.
+- **MAP-10 [MVP]** A forecast scrubber from 0 to 90 days shall show projected health, mastery, and active outage count at now plus N days, assuming no further reviews, labs, or teach-backs. The projection shall be a pure function in `src/core` and shall write nothing to the database. The scrubber label shall show the projected date and the projected outage count. At 0 days the projection equals the current state.
+- **MAP-11 [MVP]** The scene shall be the primary surface: a full-bleed canvas behind the Grid and the Review queue, framed so the graph fills the area not covered by windows. The concept list, outages, and filters shall live in window frames (STY-08) over it. At a viewport width under 900 px the list is the default view, the scene is opened by a toggle, and the scene chunk is not requested until then. Nodes read as objects: 2 px-equivalent ink outline, flat fill, hatch for Aging and Locked, solid vermilion with an X for Down.
 - **MAP-06 [V1]** The 3D view shall render 300 nodes with a 95th-percentile frame time of 16.7 ms or less on the target machine named in `design.md`.
 - **STY-01 [MVP]** The system shall provide the intensity dial (0 Plain, 1 Print, 2 Static), defaulting to 1 Print.
 - **STY-02 [MVP]** The system shall provide a plain-labels toggle that swaps themed names for plain ones.
@@ -154,6 +158,9 @@ Format: EARS style (“When X, the system shall Y”). Priority tags: **[MVP]** 
 - **STY-06a [MVP]** Ticker and band elements shall show live values only (due, outages, blast radius, streak).
 - **STY-06b [MVP]** Ticker and band elements shall pause on hover and on focus.
 - **STY-06c [MVP]** Under reduced motion, ticker and band elements shall render static.
+- **STY-07 [MVP]** Every control (nav links, buttons, selects, inputs, checkboxes, range inputs, tables, links) shall be styled from the tokens in `visual-identity.md`, with no browser-default appearance: 2 px ink outline, token fill, token font, cobalt focus ring. A Playwright check on computed styles and screenshots verifies it.
+- **STY-08 [MVP]** Panels shall be retro window frames: 2 px ink outline, a title bar with a label and three square buttons, a hard offset shadow from Print up, and a flat fill. The first button collapses and expands the window body and has an accessible name and `aria-expanded`; the other two are inert ornaments hidden from assistive technology in the MVP. Dragging is V1.
+- **STY-09 [MVP]** When a status readout value changes, its digits shall flip in 3 steps at 4 steps per second. Flips run only at Static and never under reduced motion; at Plain and Print the value changes at once.
 - **A11Y-01 [MVP]** Each action in the 3D action list in `design.md` shall have a 2D equivalent that works by keyboard alone and has an accessible name.
 - **A11Y-02 [MVP]** When the OS prefers reduced motion, the system shall disable flicker, glitch, jitter, scrolling tickers, the Aging blink, the Down shake, and packet animation, replacing them with static state indicators.
 - **A11Y-03 [MVP]** No element shall flash more than three times per second.
@@ -175,6 +182,8 @@ Format: EARS style (“When X, the system shall Y”). Priority tags: **[MVP]** 
 - **VOX-09 [V1]** A content style check shall warn, without failing, on phrases from a configurable warn-list in authored content.
 
 ## Data (DAT) and quality (NFR)
+
+- **DEV-01 [MVP]** `npm run dev:demo` shall start the dev server with a fixture progress file loaded into a separate IndexedDB database (`nullroute-demo`), so every health state and at least one outage appear. The fixture file is marked `fixture: true`, its times are relative to load time, and production builds contain neither the fixture nor the demo database name; `npm run build` fails if they do.
 
 - **DAT-01 [MVP]** Progress shall persist in IndexedDB and survive reload.
 - **DAT-02a [MVP]** The user shall be able to export all progress as versioned JSON.

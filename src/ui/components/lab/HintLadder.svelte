@@ -1,4 +1,5 @@
 <script lang="ts">
+  import WindowFrame from '../WindowFrame.svelte';
   import { lab, revealHint } from '../../state/lab.svelte.ts';
   import { preferences } from '../../state/preferences.svelte.ts';
   import { strings } from '../../strings.ts';
@@ -7,8 +8,7 @@
   const hints = $derived([...(lab.def?.hints ?? [])].sort((a, b) => a.level - b.level));
 </script>
 
-<div class="panel lab-block" data-testid="hint-ladder">
-  <h3>{text(strings.lab.hints)}</h3>
+<WindowFrame title={text(strings.lab.hints)} class="lab-block" testid="hint-ladder">
   <p><small>{text(strings.lab.hintCost)}</small></p>
   <ol>
     {#each hints.slice(0, lab.hintsRevealed) as h (h.level)}
@@ -18,4 +18,4 @@
   <button type="button" data-testid="hint-reveal" disabled={lab.hintsRevealed >= hints.length} onclick={revealHint}>
     {text(strings.lab.revealHint)} ({lab.hintsRevealed}/{hints.length})
   </button>
-</div>
+</WindowFrame>
