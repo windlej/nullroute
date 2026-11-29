@@ -90,6 +90,8 @@ The rest stays free by staying local. Tests run on your machine or in GitHub Act
 | `settings` | key, value (weights, caps, thresholds, leech threshold, reference age threshold, intensity, plain labels, enabled platforms among linux and frr, study-day rollover hour, lastView) |
 | `meta` | schemaVersion |
 
+Settings keys in use: `reviewCap` (default 100), `newCap` (10), `enabledPlatforms` (linux, frr), `rolloverHour` (4). ts-fsrs runs with default parameters and fuzz off, so schedules are deterministic. A review is due when its due time falls before the end of the current study day.
+
 Derived, not stored: leech status comes from `lapses` and the leech threshold (SRS-07a). Plan item completion (PLN-05) comes from `reviews`, `teachbacks`, and `labRuns`, so `plans` stores no item status. Orphaned progress (DAT-04) is detected at load by comparing stored IDs with the bundle.
 
 ## 3D scene design

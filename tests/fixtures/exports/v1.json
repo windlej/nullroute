@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "contentHash": "fixturehash0001",
+  "exportedAt": "2026-11-28T00:00:00.000Z",
+  "tables": {
+    "cards": [
+      { "cardId": "c1", "due": 1795910400000, "stability": 2.3065, "difficulty": 2.1181, "elapsedDays": 0, "scheduledDays": 0, "reps": 1, "lapses": 0, "learningSteps": 1, "state": 1, "lastReview": 1795909800000, "suspended": false, "buriedUntil": null }
+    ],
+    "reviews": [
+      { "id": 1, "cardId": "c1", "timestamp": 1795909800000, "rating": "good", "responseMs": 1500, "confidence": 3 }
+    ],
+    "teachbacks": [],
+    "labRuns": [],
+    "snapshots": [],
+    "outages": [],
+    "plans": [],
+    "settings": [ { "key": "newCap", "value": 5 } ]
+  }
+}

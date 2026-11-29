@@ -1,0 +1,81 @@
+/* Review view (SRS-04, SRS-05). Flat fills, 2 px ink outlines, hard shadows only. */
+.card-view {
+  padding: 1rem;
+  max-width: 40rem;
+}
+
+.card-type {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-code);
+  text-transform: uppercase;
+}
+
+.card-front {
+  white-space: pre-wrap;
+}
+
+.card-back {
+  border-top: var(--outline);
+  margin-top: 0.75rem;
+}
+
+.card-view pre {
+  background: var(--paper);
+  border: var(--outline);
+  padding: 0.5rem;
+  overflow-x: auto;
+}
+
+.card-view button,
+.confidence button {
+  font: inherit;
+  background: var(--card);
+  color: var(--ink);
+  border: var(--outline);
+  box-shadow: var(--shadow-hard);
+  padding: 0.35rem 0.75rem;
+  margin: 0.25rem 0.5rem 0.25rem 0;
+  cursor: pointer;
+}
+
+.card-view button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.card-view button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+.card-view button:disabled {
+  border-style: dashed;
+  box-shadow: none;
+  cursor: default;
+}
+
+.field {
+  display: block;
+  margin: 0.5rem 0;
+}
+
+.field textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  border: var(--outline);
+  background: var(--paper);
+}
+
+.steps {
+  padding-left: 1.25rem;
+}
+
+.meta .tag {
+  border: var(--outline);
+  padding: 0 0.4rem;
+  margin-left: 0.5rem;
+  background: var(--marigold);
+}
