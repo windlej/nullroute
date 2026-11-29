@@ -96,6 +96,9 @@ Format: EARS style (“When X, the system shall Y”). Priority tags: **[MVP]** 
 - **LAB-08c [MVP]** When ping runs, the lab view shall animate each hop.
 - **LAB-09a [V1]** After completing a lab, the user shall be prompted for a postmortem (cause, evidence, fix, prevention).
 - **LAB-09b [V1]** The user shall self-score the postmortem against the lab’s rubric, and the score shall be stored.
+- **LAB-13a [MVP]** The app shall list every lab with its title, stage, difficulty, and estimated minutes, and open a lab when the user selects it.
+- **LAB-13b [MVP]** A concept page shall link to each lab whose `concepts` list includes that concept.
+- **LAB-14 [MVP]** The supported-command list in `labs.md` shall be generated from the driver registries and the pinned versions, written to `docs/supported-commands.md`, and shown in the app at `#/help/supported`. A check shall fail when a registered command is missing from the generated file.
 - **LAB-10 [V1]** Sabotage mode shall pick faults from the lab’s fault pool using a seed, display the seed, and replay identically from the same seed.
 - **LAB-11a [V1]** The system shall store each lab session’s command transcript, recording the time, node, driver (linux or frr), and command for each line.
 - **LAB-11b [V1]** Lab transcripts shall be included in the progress export (DAT-02a).

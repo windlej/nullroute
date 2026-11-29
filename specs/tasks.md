@@ -2,7 +2,7 @@
 
 Each task is under half a day, cites requirement IDs, lists the files it touches, and has a verification. A task touches only the files it lists; a file not listed needs a task change first (CL-039). Paths follow the repo layout in `design.md`. Test-only fixtures live in `tests/fixtures/`; sample content lives in `/fixtures`.
 
-**Vertical slice = T01, T02, T03a, T03b, T04a, T04b, T05 to T15, T16a, T16b, T17 to T21, T23, T24, T25a, T25b, T26 to T30, T44a, T46, T47, T49, T50, T51a, T51b, T51c, T53, T54a, T54b, T54c, T56a, T56b, T57, T62, T63, and T64**, using fixtures only. Everything else is V1 or later. T50 comes after T24 and before T25a, because the shell sits on the platform driver interface and the interface needs the network model first.
+**Vertical slice = T01, T02, T03a, T03b, T04a, T04b, T05 to T15, T16a, T16b, T17 to T21, T23, T24, T25a, T25b, T26 to T30, T44a, T46, T47, T49, T50, T51a, T51b, T51c, T53, T54a, T54b, T54c, T56a, T56b, T57, T62, T63, T64, T66, and T67**, using fixtures only. Everything else is V1 or later. T50 comes after T24 and before T25a, because the shell sits on the platform driver interface and the interface needs the network model first.
 
 ## Vertical slice build order
 
@@ -16,8 +16,11 @@ Tasks within a group run in the order listed. Each group ends with a drift revie
 | D | T12, T13, T14, T63, T62, T49, T15, T16a, T16b, T17, T47 | Scoring, settings, concept page, platform filtering, 2D map, dashboard, references panel |
 | E | U01 (yours), T23, T24, T50, T25a, T25b, T51a, T51b, T51c, T26, T27, T28, T30 | Lab simulator, FRR driver, lab UI |
 | F | T18, T19, T20, T21, T29, T54a, T54b, T54c | 3D map, packet animation, quiet home |
+| G | T66, T67 | Supported-command page, lab list and links (CL-073, CL-074) |
 
 **U01 (yours, before group E).** You write `docs/pinned-versions.yaml` with the iproute2, iputils, and FRR versions of the Debian 13 packages. T25b and T51a to T51c do not start without it, and the agent never guesses a version (CL-052).
+
+**U02 (yours, after the slice).** You capture real Debian 13 and FRR output and replace every file marked `status: unverified`: `tests/golden/linux/*.txt`, `tests/golden/frr/*.txt`, `src/core/lab/drivers/frr/tree-data/*.ts`, and `src/core/lab/drivers/frr/messages.ts`. Replace the stub `docs/pinned-versions.yaml` first (CL-069). Until U02 is done, PLT-04a to PLT-04c and LAB-02 are met in structure and not in content (CL-075).
 
 ## Slice 0: Foundations
 
@@ -123,13 +126,18 @@ Slice tasks formerly in this slice (T44a, T46, T47, T49, T50, T51, T53, T54, T56
 - **T54b Status strip and ticker band.** *Reqs:* STY-06, VOX-08. *Files:* `src/ui/components/StatusStrip.svelte`, `src/ui/components/TickerBand.svelte`, `src/ui/strings.ts`, `tests/e2e/status-strip.spec.ts`. *Verify:* the status strip shows at Plain; the ticker band shows only live values, pauses on hover and on focus, and renders static with reduced motion emulated; every status readout shows a number with a unit or a timestamp.
 - **T54c Emphasis scaling.** *Reqs:* VOX-07. *Files:* `src/styles/emphasis.css`, `src/scene/health.ts`, `tests/e2e/emphasis.spec.ts`. *Verify:* a screenshot test shows the six emphasis states in the VOX-07 order, with healthy nodes as outline only and still.
 
+## Slice 9: Supported commands and lab entry points (vertical slice, group G)
+
+- **T66 Supported-command list.** A generator reads the Linux tier 1 registry, the simulated entries of the FRR keyword trees, and `docs/pinned-versions.yaml`, writes `docs/supported-commands.md`, and writes `public/supported.json` for the app. `npm run build` runs it; `--check` fails when the committed file differs from the generated one. The app shows the list at `#/help/supported`. *Reqs:* LAB-14, LAB-02. *Files:* `scripts/generate-supported.ts`, `docs/supported-commands.md`, `src/ui/views/Supported.svelte`, `src/ui/router.ts`, `src/ui/App.svelte`, `src/ui/strings.ts`, `src/styles/supported.css`, `package.json`, `tests/unit/generate-supported.test.ts`, `tests/e2e/supported.spec.ts`. *Verify:* the generated file lists every Linux tier 1 command and every simulated FRR command and copies the three versions from the yaml; removing one entry from the committed file makes `--check` fail; the e2e run opens `#/help/supported` and finds `ip route` and `show ip route`.
+- **T67 Lab list and links.** A lab list view at `#/labs`, a nav link to it, and a Labs section on the concept page. *Reqs:* LAB-13a, LAB-13b. *Files:* `src/ui/views/Labs.svelte`, `src/ui/views/Concept.svelte`, `src/ui/state/concept.svelte.ts`, `src/ui/router.ts`, `src/ui/App.svelte`, `src/ui/strings.ts`, `src/styles/labs.css`, `tests/e2e/labs-list.spec.ts`. *Verify:* the list shows Dead Air with its stage, difficulty, and minutes and opens `#/lab/lab-dead-air`; `net-default-gateway` links to Dead Air; a concept that no lab lists shows no Labs section; no axe violations.
+
 ## Traceability
 
 | Requirements | Components | Tasks | Verified by |
 | --- | --- | --- | --- |
 | CNT | `scripts/`, `core/schema`, `ui/views` | T03a, T03b, T04a, T05, T06, T40, T59, T62, T64 | build tests on bad fixtures, renderer tests, e2e |
 | SRS | `core/srs`, `data`, `ui/review` | T07 to T10, T41, T60, T63 | unit tests, e2e |
-| LAB | `core/lab`, `ui/lab`, `scene` | T03a, T12, T23, T24, T25a, T25b, T26 to T31, T37, T50, T51b, T58, T61, T65 | golden files, solution replay, e2e, boundary lint |
+| LAB | `core/lab`, `ui/lab`, `scene` | T03a, T12, T23, T24, T25a, T25b, T26 to T31, T37, T50, T51b, T58, T61, T65, T66, T67 | golden files, solution replay, e2e, boundary lint |
 | SCR | `core/scoring`, `ui/dashboard`, `ui/views` | T12 to T15, T17, T30, T38, T39, T42, T62, T63 | test vectors, e2e |
 | PLN | `core/planner`, `ui/plan` | T32 to T36 | property tests, unit tests |
 | MAP | `scene`, `ui/map`, `scripts/` | T04b, T13, T14, T16a, T16b, T18 to T22 | layout tests, bundle check, network order, perf harness |
