@@ -20,6 +20,7 @@ jobs:
       - run: node scripts/core-test-files-check.ts
       - run: npm test
       - run: npm run replay
+      - run: npm run supported:check
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e

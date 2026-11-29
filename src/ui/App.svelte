@@ -9,6 +9,8 @@
   import '../styles/ticker.css';
   import '../styles/emphasis.css';
   import '../styles/lab.css';
+  import '../styles/supported.css';
+  import '../styles/labs.css';
   import './state/motion.svelte.ts';
   import { onMount } from 'svelte';
   import IntensityDial from './components/IntensityDial.svelte';
@@ -19,6 +21,8 @@
   import TeachBack from './views/TeachBack.svelte';
   import Grid from './views/Grid.svelte';
   import Lab from './views/Lab.svelte';
+  import Labs from './views/Labs.svelte';
+  import Supported from './views/Supported.svelte';
   import OutagesPanel from './views/OutagesPanel.svelte';
   import StatusStrip from './components/StatusStrip.svelte';
   import TickerBand from './components/TickerBand.svelte';
@@ -57,6 +61,7 @@
     <nav>
       <a href="#/grid">{text(strings.nav.grid)}</a>
       <a href="#/dashboard">{text(strings.nav.dashboard)}</a>
+      <a href="#/labs">{text(strings.nav.labs)}</a>
       <a href="#/outages">{text(strings.nav.outages)}</a>
       <a href="#/review">{text(strings.nav.review)}</a>
       <a href="#/settings">{text(strings.nav.settings)}</a>
@@ -85,6 +90,10 @@
       <TeachBack id={route.id} />
     {:else if route.view === 'lab'}
       <Lab id={route.id} />
+    {:else if route.view === 'supported'}
+      <Supported />
+    {:else if route.view === 'labs'}
+      <Labs />
     {/if}
   {/if}
 </main>

@@ -45,6 +45,7 @@ export const strings = {
     grid: { kind: 'label', themed: 'Grid', plain: 'Concept list' },
     outages: { kind: 'label', themed: 'Outages', plain: 'Outages' },
     dashboard: { kind: 'label', themed: 'Dashboard', plain: 'Dashboard' },
+    labs: { kind: 'label', themed: 'Labs', plain: 'Labs' },
   },
   review: {
     title: { kind: 'label', themed: 'Review queue', plain: 'Review' },
@@ -201,6 +202,7 @@ export const strings = {
   },
   concept: {
     whyItMatters: { kind: 'label', themed: 'Why it matters', plain: 'Why it matters' },
+    labs: { kind: 'label', themed: 'Labs', plain: 'Labs' },
     platformViews: { kind: 'label', themed: 'Platform views', plain: 'Platform views' },
     prerequisites: { kind: 'label', themed: 'Prerequisites', plain: 'Prerequisites' },
     loading: { kind: 'label', themed: 'Loading content', plain: 'Loading content' },
@@ -244,6 +246,40 @@ export const strings = {
       what: { themed: 'Import failed.', plain: 'Import failed.' },
       where: { themed: 'The selected file.', plain: 'The selected file.' },
       fix: { themed: 'Choose a file made by Export progress. Existing progress is unchanged.', plain: 'Choose a file made by Export progress. Existing progress is unchanged.' },
+    },
+  },
+  labs: {
+    title: { kind: 'label', themed: 'Labs', plain: 'Labs' },
+    loading: { kind: 'label', themed: 'Loading labs', plain: 'Loading labs' },
+    name: { kind: 'label', themed: 'Lab', plain: 'Lab' },
+    stage: { kind: 'label', themed: 'Stage', plain: 'Stage' },
+    difficulty: { kind: 'label', themed: 'Difficulty', plain: 'Difficulty' },
+    minutes: { kind: 'label', themed: 'Minutes', plain: 'Estimated minutes' },
+    empty: {
+      kind: 'empty',
+      text: { themed: 'No labs in the content bundle.', plain: 'No labs in the content bundle.' },
+      action: { themed: 'Open the Grid', plain: 'Open the concept list' },
+    },
+    loadError: {
+      kind: 'error',
+      what: { themed: 'Labs failed to load.', plain: 'Labs failed to load.' },
+      where: { themed: 'Request for content.json.', plain: 'Request for content.json.' },
+      fix: { themed: 'Run npm run build:content, then reload.', plain: 'Run npm run build:content, then reload.' },
+    },
+  },
+  supported: {
+    title: { kind: 'label', themed: 'Supported commands', plain: 'Supported commands' },
+    loading: { kind: 'label', themed: 'Loading supported commands', plain: 'Loading supported commands' },
+    status: { kind: 'label', themed: 'status', plain: 'Status' },
+    versions: { kind: 'label', themed: 'Pinned versions', plain: 'Pinned versions' },
+    linux: { kind: 'label', themed: 'Linux', plain: 'Linux' },
+    frr: { kind: 'label', themed: 'FRR (vtysh)', plain: 'FRR (vtysh)' },
+    note: { kind: 'label', themed: 'Any other command prints a not-simulated line.', plain: 'Any other command prints a not-simulated line.' },
+    loadError: {
+      kind: 'error',
+      what: { themed: 'The supported-command list failed to load.', plain: 'The supported-command list failed to load.' },
+      where: { themed: 'Request for supported.json.', plain: 'Request for supported.json.' },
+      fix: { themed: 'Run npm run build, then reload.', plain: 'Run npm run build, then reload.' },
     },
   },
   lab: {

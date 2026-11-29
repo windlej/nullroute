@@ -1,0 +1,18 @@
+/* Lab list (LAB-13a). */
+.labs-table-wrap {
+  padding: 1rem;
+  max-width: 44rem;
+  overflow-x: auto;
+}
+
+.labs-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.labs-table th,
+.labs-table td {
+  border-bottom: var(--outline);
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+}

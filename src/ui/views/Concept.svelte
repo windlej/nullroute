@@ -33,6 +33,16 @@
       <!-- eslint-disable-next-line svelte/no-at-html-tags -- build-time renderer escapes raw HTML (CNT-08) -->
       {@html c.body_html}
     </div>
+    {#if conceptPage.labs.length > 0}
+      <div class="panel concept-block" data-testid="concept-labs">
+        <h3>{text(strings.concept.labs)}</h3>
+        <ul>
+          {#each conceptPage.labs as l (l.id)}
+            <li><a href={`#/lab/${l.id}`}>{l.title}</a></li>
+          {/each}
+        </ul>
+      </div>
+    {/if}
     <ReferencesPanel concept={c.references} views={conceptPage.views} />
     {#each conceptPage.views as v (v.platform)}
       <div class="panel concept-block" data-testid="platform-view">

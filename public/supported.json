@@ -1,0 +1,102 @@
+{
+  "status": "unverified",
+  "versions": {
+    "iproute2": "PLACEHOLDER-iproute2-version",
+    "iputils": "PLACEHOLDER-iputils-version",
+    "frr": "PLACEHOLDER-frr-version"
+  },
+  "linux": [
+    {
+      "usage": "ip addr",
+      "description": "show addresses"
+    },
+    {
+      "usage": "ip link",
+      "description": "show links, set up or down"
+    },
+    {
+      "usage": "ip route",
+      "description": "show, add, or delete routes"
+    },
+    {
+      "usage": "ip neigh",
+      "description": "show the neighbor table"
+    },
+    {
+      "usage": "ping -c N",
+      "description": "send N echo requests"
+    },
+    {
+      "usage": "hostname",
+      "description": "print the host name"
+    },
+    {
+      "usage": "echo",
+      "description": "print arguments"
+    },
+    {
+      "usage": "cat",
+      "description": "print files"
+    },
+    {
+      "usage": "ls",
+      "description": "list a directory"
+    },
+    {
+      "usage": "pwd",
+      "description": "print the working directory"
+    },
+    {
+      "usage": "clear",
+      "description": "clear the screen"
+    },
+    {
+      "usage": "help",
+      "description": "list supported commands"
+    },
+    {
+      "usage": "vtysh",
+      "description": "open the router shell (nodes with routing: frr)"
+    }
+  ],
+  "frr": [
+    {
+      "mode": "exec",
+      "commands": [
+        "configure terminal",
+        "exit",
+        "show running-config",
+        "show interface",
+        "show interface <IFNAME>",
+        "show ip route"
+      ]
+    },
+    {
+      "mode": "config",
+      "commands": [
+        "exit",
+        "end",
+        "hostname <WORD>",
+        "interface <IFNAME>",
+        "ip route <A.B.C.D/M> <A.B.C.D>",
+        "ip route <A.B.C.D/M> <IFNAME>",
+        "ip forwarding",
+        "no ip route <A.B.C.D/M> <A.B.C.D>",
+        "no ip route <A.B.C.D/M> <IFNAME>",
+        "no ip forwarding"
+      ]
+    },
+    {
+      "mode": "config-if",
+      "commands": [
+        "exit",
+        "end",
+        "ip address <A.B.C.D/M>",
+        "no ip address <A.B.C.D/M>",
+        "shutdown",
+        "no shutdown",
+        "description <LINE>"
+      ]
+    }
+  ]
+}

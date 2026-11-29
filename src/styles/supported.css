@@ -1,0 +1,15 @@
+/* Supported-command page (LAB-14). */
+.supported-block {
+  padding: 1rem;
+  margin: 0 0 1rem;
+  max-width: 44rem;
+}
+
+.supported-block h3,
+.supported-block h4 {
+  margin: 0.75rem 0 0.25rem;
+}
+
+.supported-block ul {
+  padding-left: 1.25rem;
+}

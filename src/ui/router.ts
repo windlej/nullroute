@@ -2,7 +2,7 @@
 export type Route =
   | { view: 'grid' } | { view: 'review'; concept?: string } | { view: 'dashboard' } | { view: 'outages' }
   | { view: 'settings' } | { view: 'concept'; id: string } | { view: 'teachback'; id: string }
-  | { view: 'lab'; id: string };
+  | { view: 'lab'; id: string } | { view: 'supported' } | { view: 'labs' };
 
 const dec = (s: string) => decodeURIComponent(s);
 
@@ -15,6 +15,8 @@ export function parseRoute(hash: string): Route {
   if (hash === '#/review') return { view: 'review' };
   if (hash === '#/dashboard') return { view: 'dashboard' };
   if (hash === '#/outages') return { view: 'outages' };
+  if (hash === '#/labs') return { view: 'labs' };
+  if (hash === '#/help/supported') return { view: 'supported' };
   if (hash === '#/settings') return { view: 'settings' };
   return { view: 'grid' };
 }
