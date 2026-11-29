@@ -1,0 +1,7 @@
+# status: unverified
+# release: iputils PLACEHOLDER-iputils-version (Debian 13)
+# capture date: PLACEHOLDER-capture-date
+# node: ws1
+# command: ping -c 2 10.0.2.20
+---
+ping: connect: Network is unreachable

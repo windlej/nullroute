@@ -1,0 +1,17 @@
+# status: unverified
+# release: frr PLACEHOLDER-frr-version (Debian 13)
+# capture date: PLACEHOLDER-capture-date
+# node: gw
+# command: show ip route
+# setup: ip route add 10.9.0.0/24 via 10.0.2.20
+# setup: vtysh
+---
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric, t - Table-Direct,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+
+C>* 10.0.1.0/24 is directly connected, eth0, 00:00:10
+C>* 10.0.2.0/24 is directly connected, eth1, 00:00:10
+K>* 10.9.0.0/24 [0/0] via 10.0.2.20, eth1, 00:00:10

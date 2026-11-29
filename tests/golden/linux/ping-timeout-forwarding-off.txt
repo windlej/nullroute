@@ -1,0 +1,12 @@
+# status: unverified
+# release: iputils PLACEHOLDER-iputils-version (Debian 13)
+# capture date: PLACEHOLDER-capture-date
+# node: ws1
+# command: ping -c 2 10.0.2.20
+# setup: ip route add default via 10.0.1.1
+# faults: gw-forwarding-off
+---
+PING 10.0.2.20 (10.0.2.20) 56(84) bytes of data.
+
+--- 10.0.2.20 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1001ms

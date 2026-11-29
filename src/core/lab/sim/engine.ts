@@ -24,6 +24,8 @@ export interface PingResult {
   ok: boolean;
   /** The IP the request left from (the egress interface). */
   src?: string;
+  /** TTL of the echo reply on arrival at the origin. */
+  ttl?: number;
   drop?: DropInfo;
   events: SimEvent[];
 }
@@ -33,7 +35,7 @@ const MAX_STEPS = 400;
 
 const ownsAddress = (n: NodeState, ip: string) => n.interfaces.some((i) => i.admin === 'up' && i.ip?.addr === ip);
 
-type Delivery = { ok: true; at: string } | { ok: false; drop: Omit<DropInfo, 'direction'> };
+type Delivery = { ok: true; at: string; ttl: number } | { ok: false; drop: Omit<DropInfo, 'direction'> };
 
 function setNeighbor(node: NodeState, ip: string, mac: string | null, dev: string): void {
   const e = node.neighbors.find((n) => n.ip === ip && n.dev === dev);
@@ -49,20 +51,21 @@ function deliver(net: NetworkState, start: string, dstIp: string, events: SimEve
   let cur = start;
   let ttl = START_TTL;
   let forwarded = false;
+  let ingress: string | undefined;
   const drop = (at: string, reason: DropReason, reporter?: string): Delivery => {
     events.push({ t: 'packet_drop', at, reason });
     return { ok: false, drop: { at, reason, ...(reporter ? { reporter } : {}) } };
   };
   for (let step = 0; step < MAX_STEPS; step++) {
     const node = net.nodes[cur]!;
-    if (ownsAddress(node, dstIp)) return { ok: true, at: cur };
+    if (ownsAddress(node, dstIp)) return { ok: true, at: cur, ttl };
     if (forwarded) {
       if (!node.ipForwarding) return drop(cur, 'forwarding_off');
       ttl -= 1;
       if (ttl <= 0) return drop(cur, 'ttl_expired', node.interfaces.find((i) => i.ip && i.admin === 'up')?.ip?.addr);
     }
     const hit = lookupRoute(node, dstIp);
-    if (!hit) return drop(cur, 'no_route');
+    if (!hit) return drop(cur, 'no_route', forwarded ? ingress : undefined);
     if (!linkPeer(net, cur, hit.dev)) return drop(cur, 'link_down');
     const cached = node.neighbors.find((n) => n.ip === hit.nextHop && n.dev === hit.dev && n.state === 'REACHABLE');
     const resp = resolveArp(net, cur, hit.dev, hit.nextHop);
@@ -81,6 +84,7 @@ function deliver(net: NetworkState, start: string, dstIp: string, events: SimEve
     }
     hops(events, resp.path, 'icmp');
     cur = resp.node;
+    ingress = net.nodes[resp.node]!.interfaces.find((i) => i.name === resp.iface)?.ip?.addr;
     forwarded = true;
   }
   return drop(cur, 'ttl_expired');
@@ -92,12 +96,12 @@ export function sendPing(net: NetworkState, fromId: string, dstIp: string): Ping
   const origin = net.nodes[fromId];
   if (!origin) throw new Error(`unknown node "${fromId}"`);
   net.tick += 1;
-  if (ownsAddress(origin, dstIp)) return { ok: true, src: dstIp, events };
+  if (ownsAddress(origin, dstIp)) return { ok: true, src: dstIp, ttl: START_TTL, events };
   const out = lookupRoute(origin, dstIp);
   const req = deliver(net, fromId, dstIp, events);
   if (!req.ok) return { ok: false, ...(out ? { src: out.src } : {}), drop: { ...req.drop, direction: 'request' }, events };
   const src = out!.src;
   const rep = deliver(net, req.at, src, events);
   if (!rep.ok) return { ok: false, src, drop: { ...rep.drop, direction: 'reply' }, events };
-  return { ok: true, src, events };
+  return { ok: true, src, ttl: rep.ttl, events };
 }

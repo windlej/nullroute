@@ -5,16 +5,13 @@ import { parseLine } from '../../shell/parse.ts';
 import { vfsFor } from '../../shell/vfs.ts';
 import { helpText } from './help.ts';
 import { notSimulated } from './not-simulated.ts';
-import type { NodeState } from '../../model.ts';
-
-interface Out { stdout: string; stderr: string; exitCode: number }
-interface CmdCtx { node: NodeState; stdin: string | null; ctx: DriverContext }
-type Handler = (args: string[], c: CmdCtx) => Out & { handoff?: DriverSession };
-
-const ok = (stdout = ''): Out => ({ stdout, stderr: '', exitCode: 0 });
-const fail = (stderr: string, exitCode = 1): Out => ({ stdout: '', stderr, exitCode });
+import { ip } from './commands/ip.ts';
+import { ping } from './commands/ping.ts';
+import { fail, ok, type CmdResult, type Handler, type Out } from './commands/types.ts';
 
 const handlers: Record<string, Handler> = {
+  ip,
+  ping,
   hostname: (_a, c) => ok(`${c.node.hostname}\n`),
   echo: (a) => {
     const n = a[0] === '-n';
@@ -51,8 +48,6 @@ const handlers: Record<string, Handler> = {
   exit: () => ok(),
 };
 
-/* `ip` and `ping` are on the tier 1 list but their handlers arrive in T25b; until then they print the not-simulated line. */
-
 function open(ctx: DriverContext): DriverSession {
   const node = () => ctx.net().nodes[ctx.nodeId]!;
   return {
@@ -69,11 +64,11 @@ function open(ctx: DriverContext): DriverSession {
       let stderr = '';
       for (const [i, cmd] of tree.commands.entries()) {
         const name = cmd.argv[0];
-        let res: Out & { handoff?: DriverSession };
+        let res: CmdResult;
         if (name === undefined) res = ok();
         else if (handlers[name]) {
           res = handlers[name](cmd.argv.slice(1), { node: node(), stdin, ctx });
-          if (i === 0) canonical = name;
+          if (i === 0) canonical = res.canonical ?? name;
         } else {
           res = { stdout: '', stderr: `${notSimulated(name)}\n`, exitCode: 127 };
         }

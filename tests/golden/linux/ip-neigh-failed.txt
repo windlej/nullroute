@@ -1,0 +1,8 @@
+# status: unverified
+# release: iproute2 PLACEHOLDER-iproute2-version (Debian 13)
+# capture date: PLACEHOLDER-capture-date
+# node: ws1
+# command: ip neigh
+# setup: ping -c 1 10.0.1.99
+---
+10.0.1.99 dev eth0 FAILED

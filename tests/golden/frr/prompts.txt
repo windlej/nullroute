@@ -1,0 +1,8 @@
+# status: unverified
+# release: frr PLACEHOLDER-frr-version (Debian 13)
+# capture date: PLACEHOLDER-capture-date
+# node: gw
+---
+exec|gw1# 
+config|gw1(config)# 
+config-if|gw1(config-if)# 

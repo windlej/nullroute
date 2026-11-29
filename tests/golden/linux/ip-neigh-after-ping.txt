@@ -1,0 +1,9 @@
+# status: unverified
+# release: iproute2 PLACEHOLDER-iproute2-version (Debian 13)
+# capture date: PLACEHOLDER-capture-date
+# node: ws1
+# command: ip neigh
+# setup: ip route add default via 10.0.1.1
+# setup: ping -c 1 10.0.2.20
+---
+10.0.1.1 dev eth0 lladdr 02:00:00:00:03:01 REACHABLE

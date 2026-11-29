@@ -1,0 +1,9 @@
+# status: unverified
+# release: iproute2 PLACEHOLDER-iproute2-version (Debian 13)
+# capture date: PLACEHOLDER-capture-date
+# node: ws1
+# command: ip link show eth0
+# setup: ip link set eth0 down
+---
+2: eth0: <BROADCAST,MULTICAST> mtu 1500 qdisc fq_codel state DOWN mode DEFAULT group default qlen 1000
+    link/ether 02:00:00:00:01:01 brd ff:ff:ff:ff:ff:ff

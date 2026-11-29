@@ -8,12 +8,16 @@ export interface Iface {
   ip: IpAddr | null;
   admin: 'up' | 'down';
   mac: string;
+  /** Set with `description` in FRR interface mode. */
+  description?: string;
 }
 export interface Route {
   /** 'default' or a CIDR such as 10.0.1.0/24 */
   dst: string;
   via?: string;
   dev?: string;
+  /** 'static' for routes configured through FRR; absent for routes added with `ip route` (kernel routes). */
+  proto?: 'static';
 }
 export interface Port { name: string; vlan: number }
 export interface NeighborEntry { ip: string; mac: string | null; dev: string; state: 'REACHABLE' | 'FAILED' }
@@ -25,6 +29,8 @@ export interface NodeState {
   os: string;
   routing?: 'frr';
   hostname: string;
+  /** The FRR hostname, when `hostname` was set in vtysh. */
+  frrHostname?: string;
   shell: boolean;
   ipForwarding: boolean;
   interfaces: Iface[];

@@ -1,0 +1,10 @@
+# status: unverified
+# release: iproute2 PLACEHOLDER-iproute2-version (Debian 13)
+# capture date: PLACEHOLDER-capture-date
+# node: ws1
+# command: ip link
+---
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP mode DEFAULT group default qlen 1000
+    link/ether 02:00:00:00:01:01 brd ff:ff:ff:ff:ff:ff

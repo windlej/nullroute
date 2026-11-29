@@ -14,6 +14,7 @@
     "e2e": "npm run build && playwright test",
     "lint:copy": "node scripts/copy-lint.ts",
     "lint:style": "stylelint 'src/**/*.css' && node scripts/no-style-blocks.ts",
+    "replay": "node scripts/solution-replay.ts",
     "lint:core-tests": "node scripts/core-test-files-check.ts",
     "lint:tokens": "node scripts/token-hue-check.ts"
   },

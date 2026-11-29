@@ -3,12 +3,16 @@ import type { DriverContext, DriverExec, DriverSession } from './drivers/driver.
 
 export class TerminalSession {
   private stack: DriverSession[];
+  private readonly ctx: DriverContext;
+  private readonly openShell: (ctx: DriverContext) => DriverSession;
 
   get nodeId(): string {
     return this.ctx.nodeId;
   }
 
-  constructor(private readonly ctx: DriverContext, private readonly openShell: (ctx: DriverContext) => DriverSession) {
+  constructor(ctx: DriverContext, openShell: (ctx: DriverContext) => DriverSession) {
+    this.ctx = ctx;
+    this.openShell = openShell;
     this.stack = [openShell(ctx)];
   }
 

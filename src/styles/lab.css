@@ -1,0 +1,212 @@
+/* Lab view (LAB-04, LAB-05, REF-03b). Flat fills, 2 px ink outlines, hard shadows only. */
+.lab-meta {
+  font-family: var(--font-code);
+  margin: 0 0 1rem;
+}
+
+.lab-block {
+  padding: 1rem;
+  margin: 0 0 1rem;
+  max-width: 44rem;
+}
+
+.lab-block h3 {
+  margin: 0 0 0.5rem;
+}
+
+.story {
+  white-space: pre-wrap;
+}
+
+.lab-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.lab-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+}
+
+.lab button {
+  font: inherit;
+  background: var(--card);
+  color: var(--ink);
+  border: var(--outline);
+  box-shadow: var(--shadow-hard);
+  padding: 0.35rem 0.75rem;
+  margin: 0.25rem 0.5rem 0.25rem 0;
+  cursor: pointer;
+}
+
+.lab button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.lab button:disabled {
+  border-style: dashed;
+  box-shadow: none;
+  cursor: default;
+}
+
+.lab button:focus-visible,
+.lab input:focus-visible,
+.lab .term-log:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+.terminal {
+  padding: 0.5rem;
+  background: var(--paper);
+}
+
+.term-log {
+  font-family: var(--font-code);
+  margin: 0 0 0.5rem;
+  height: 20rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--card);
+  border: var(--outline);
+  padding: 0.5rem;
+}
+
+.term-err {
+  font-weight: bold;
+}
+
+.term-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.term-prompt {
+  font-family: var(--font-code);
+}
+
+.term-input {
+  flex: 1 1 12rem;
+  font-family: var(--font-code);
+  font-size: 1rem;
+  border: var(--outline);
+  padding: 0.35rem 0.5rem;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.objectives {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.objectives li {
+  margin: 0.5rem 0;
+}
+
+.objectives .mark {
+  font-family: var(--font-code);
+  margin-right: 0.35rem;
+}
+
+.objectives li[data-met='true'] {
+  border-left: 6px solid var(--ink);
+  padding-left: 0.5rem;
+}
+
+.objectives li[data-met='false'] {
+  border-left: 6px dashed var(--ink);
+  padding-left: 0.5rem;
+}
+
+.lab-visual {
+  max-width: none;
+}
+
+.lab-visual canvas {
+  display: block;
+  width: 100%;
+  border: var(--outline);
+}
+
+.topology {
+  display: block;
+  width: 100%;
+  max-height: 22rem;
+  background: var(--card);
+  border: var(--outline);
+}
+
+.topology .link {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.topology .link[data-active='true'] {
+  stroke-width: 5;
+  stroke-dasharray: 6 4;
+}
+
+.topology .node {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.topology .node.switch {
+  stroke-dasharray: 4 2;
+}
+
+.topology g[data-active='true'] .node {
+  fill: var(--marigold);
+}
+
+.topology g[data-dropped='true'] .node {
+  stroke-width: 5;
+}
+
+.topology .packet {
+  fill: var(--ink);
+}
+
+.topology text {
+  fill: var(--ink);
+  font-family: var(--font-code);
+  font-size: 11px;
+}
+
+.topology .drop-mark {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.trace-list {
+  max-height: 14rem;
+  overflow: auto;
+  border: var(--outline);
+  padding: 0.5rem;
+  background: var(--card);
+}
+
+.trace-list:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+.trace-list ol {
+  padding-left: 1.5rem;
+  margin: 0 0 0.5rem;
+}
+
+.trace-command {
+  margin: 0.5rem 0 0.25rem;
+}

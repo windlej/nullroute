@@ -1,0 +1,8 @@
+# status: unverified
+# release: frr PLACEHOLDER-frr-version (Debian 13)
+# capture date: PLACEHOLDER-capture-date
+# node: gw
+# command: write memory
+# setup: vtysh
+---
+nullroute: vtysh: command 'write memory' is not simulated (see /help/supported)

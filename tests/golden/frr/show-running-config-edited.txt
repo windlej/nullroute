@@ -1,0 +1,40 @@
+# status: unverified
+# release: frr PLACEHOLDER-frr-version (Debian 13)
+# capture date: PLACEHOLDER-capture-date
+# node: gw
+# command: show running-config
+# setup: vtysh
+# setup: configure terminal
+# setup: hostname edge
+# setup: interface eth0
+# setup: description uplink
+# setup: exit
+# setup: interface eth1
+# setup: shutdown
+# setup: exit
+# setup: ip route 10.8.0.0/24 10.0.2.20
+# setup: no ip forwarding
+# setup: end
+---
+Building configuration...
+
+Current configuration:
+!
+frr defaults traditional
+hostname edge
+!
+interface eth0
+ description uplink
+ ip address 10.0.1.1/24
+exit
+!
+interface eth1
+ ip address 10.0.2.1/24
+ shutdown
+exit
+!
+ip route 10.8.0.0/24 10.0.2.20
+!
+no ip forwarding
+!
+end

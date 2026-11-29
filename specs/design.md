@@ -224,7 +224,7 @@ type SimEvent =
   | { t: 'state_changed'; node: string; what: string };
 ```
 
-The interface keeps the lab UI and scene out of the simulator's internals, and a lint rule enforces it (LAB-07). `runtime.ts` re-exports `LabDefinition`, `NodeInfo`, `SessionId`, `ExecResult`, `NetworkState`, `ObjectiveResult`, `SimEvent`, `DropReason`, and `ShippedPlatform`. For the transcript (LAB-11a), the UI stores each `command_run` event with the wall-clock time at which it received it.
+The interface keeps the lab UI and scene out of the simulator's internals, and a lint rule enforces it (LAB-07). `runtime.ts` re-exports `LabDefinition`, `NodeInfo`, `SessionId`, `ExecResult`, `NetworkState`, `ObjectiveResult`, `SimEvent`, `DropReason`, and `ShippedPlatform`. For the transcript (LAB-11a), the UI stores each `command_run` event with the wall-clock time at which it received it. The `command` of a `command_run` event is the canonical keyword path without arguments or options, after abbreviation expansion: `ip route`, `ip addr`, `show ip route`, `interface`. A line the simulator does not run, or that the FRR parser rejects, emits none. `ExecResult.events` holds only `command_run`; packet and state events reach the UI through `subscribe`.
 
 ### Packet engine
 

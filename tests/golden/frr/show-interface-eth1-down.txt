@@ -1,0 +1,18 @@
+# status: unverified
+# release: frr PLACEHOLDER-frr-version (Debian 13)
+# capture date: PLACEHOLDER-capture-date
+# node: gw
+# command: show interface eth1
+# setup: vtysh
+# faults: gw-iface-shutdown
+---
+Interface eth1 is down
+  Link ups:       0    last: (never)
+  Link downs:     0    last: (never)
+  vrf: default
+  index 3 metric 0 mtu 1500 speed 10000 txqlen 1000
+  flags: <BROADCAST,MULTICAST>
+  Type: Ethernet
+  HWaddr: 02:00:00:00:03:02
+  inet 10.0.2.1/24
+  protodown: off

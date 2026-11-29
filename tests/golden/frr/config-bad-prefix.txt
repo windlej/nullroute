@@ -1,0 +1,9 @@
+# status: unverified
+# release: frr PLACEHOLDER-frr-version (Debian 13)
+# capture date: PLACEHOLDER-capture-date
+# node: gw
+# command: ip route 10.0.0.1/24 10.0.2.20
+# setup: vtysh
+# setup: configure terminal
+---
+% Inconsistent address and mask

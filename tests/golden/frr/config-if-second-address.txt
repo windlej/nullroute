@@ -1,0 +1,10 @@
+# status: unverified
+# release: frr PLACEHOLDER-frr-version (Debian 13)
+# capture date: PLACEHOLDER-capture-date
+# node: gw
+# command: ip address 10.0.9.1/24
+# setup: vtysh
+# setup: configure terminal
+# setup: interface eth0
+---
+nullroute: vtysh: secondary addresses is not simulated (see /help/supported)

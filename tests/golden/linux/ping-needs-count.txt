@@ -1,0 +1,7 @@
+# status: unverified
+# release: iputils PLACEHOLDER-iputils-version (Debian 13)
+# capture date: PLACEHOLDER-capture-date
+# node: ws1
+# command: ping 10.0.1.1
+---
+nullroute: ping: option '-c' is required (see /help/supported)

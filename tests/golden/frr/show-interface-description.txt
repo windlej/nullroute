@@ -1,0 +1,22 @@
+# status: unverified
+# release: frr PLACEHOLDER-frr-version (Debian 13)
+# capture date: PLACEHOLDER-capture-date
+# node: gw
+# command: show interface eth0
+# setup: vtysh
+# setup: configure terminal
+# setup: interface eth0
+# setup: description uplink to sw1
+# setup: end
+---
+Interface eth0 is up, line protocol is up
+  Link ups:       0    last: (never)
+  Link downs:     0    last: (never)
+  vrf: default
+  Description: uplink to sw1
+  index 2 metric 0 mtu 1500 speed 10000 txqlen 1000
+  flags: <UP,BROADCAST,RUNNING,MULTICAST>
+  Type: Ethernet
+  HWaddr: 02:00:00:00:03:01
+  inet 10.0.1.1/24
+  protodown: off

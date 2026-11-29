@@ -52,3 +52,35 @@ export function lookupRoute(node: NodeState, dstIp: string): RouteHit | null {
   void _prefix;
   return hit;
 }
+
+export interface TableRow {
+  dst: string;
+  kind: 'connected' | 'kernel' | 'static';
+  via?: string;
+  /** Absent when the route cannot resolve to an up interface (inactive). */
+  dev?: string;
+  src?: string;
+}
+
+function sortKey(dst: string): [number, number] {
+  const p = prefixOf(dst);
+  return [dst === 'default' ? -1 : ipToInt(p.net), p.prefix];
+}
+
+/** Every route on a node, in table order: default first, then by network and prefix length. */
+export function routeTable(node: NodeState): TableRow[] {
+  const rows: TableRow[] = [];
+  const connected = connectedRoutes(node);
+  for (const r of node.routes) {
+    let dev = r.dev;
+    if (dev === undefined && r.via !== undefined) {
+      dev = connected.find((x) => { const cp = parseCidr(x.dst); return inSubnet(r.via!, cp.addr, cp.prefix); })?.dev;
+    }
+    rows.push({ dst: r.dst, kind: r.proto === 'static' ? 'static' : 'kernel', ...(r.via ? { via: r.via } : {}), ...(dev ? { dev } : {}) });
+  }
+  for (const k of connected) rows.push({ dst: k.dst, kind: 'connected', dev: k.dev!, src: k.src });
+  return rows.sort((a, b) => {
+    const [an, ap] = sortKey(a.dst); const [bn, bp] = sortKey(b.dst);
+    return an - bn || ap - bp;
+  });
+}

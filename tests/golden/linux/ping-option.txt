@@ -1,0 +1,7 @@
+# status: unverified
+# release: iputils PLACEHOLDER-iputils-version (Debian 13)
+# capture date: PLACEHOLDER-capture-date
+# node: ws1
+# command: ping -c 1 -W 1 10.0.1.1
+---
+nullroute: ping: option '-W' is not simulated (see /help/supported)

@@ -6,7 +6,8 @@ const DIRS = ['/', '/etc', '/proc', '/proc/sys', '/proc/sys/net', '/proc/sys/net
 
 export class Vfs {
   private files = new Map<string, string>();
-  constructor(private readonly node: NodeState) {}
+  private readonly node: NodeState;
+  constructor(node: NodeState) { this.node = node; }
 
   private virtual(path: string): string | undefined {
     if (path === '/etc/hostname') return `${this.node.hostname}\n`;

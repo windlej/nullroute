@@ -1,0 +1,11 @@
+# status: unverified
+# release: iproute2 PLACEHOLDER-iproute2-version (Debian 13)
+# capture date: PLACEHOLDER-capture-date
+# node: gw
+# command: ip addr show dev eth1
+# faults: gw-iface-shutdown
+---
+3: eth1: <BROADCAST,MULTICAST> mtu 1500 qdisc fq_codel state DOWN group default qlen 1000
+    link/ether 02:00:00:00:03:02 brd ff:ff:ff:ff:ff:ff
+    inet 10.0.2.1/24 brd 10.0.2.255 scope global eth1
+       valid_lft forever preferred_lft forever

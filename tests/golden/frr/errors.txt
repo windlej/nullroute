@@ -1,0 +1,31 @@
+# status: unverified
+# release: frr PLACEHOLDER-frr-version (Debian 13)
+# capture date: PLACEHOLDER-capture-date
+# node: gw
+---
+@ exec | foo bar | unverified
+% Unknown command: foo bar
+@ exec | show foo | unverified
+% Unknown command: show foo
+@ exec | show ip route 10.0.0.0/24 extra | unverified
+% Unknown command: show ip route 10.0.0.0/24 extra
+@ exec | show ip | unverified
+% Command incomplete.
+@ exec | show | unverified
+% Command incomplete.
+@ exec | s | unverified
+% Ambiguous command.
+@ exec | c | unverified
+% Ambiguous command.
+@ exec | show i | unverified
+% Ambiguous command.
+@ config | ip route 10.0.0.0/24 | unverified
+% Command incomplete.
+@ config-if | ip address | unverified
+% Command incomplete.
+@ exec | show ip ospf | unverified
+nullroute: vtysh: command 'show ip ospf' is not simulated (see /help/supported)
+@ exec | write memory | unverified
+nullroute: vtysh: command 'write memory' is not simulated (see /help/supported)
+@ config | router ospf | unverified
+nullroute: vtysh: command 'router ospf' is not simulated (see /help/supported)

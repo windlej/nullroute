@@ -8,6 +8,7 @@
   import '../styles/grid.css';
   import '../styles/ticker.css';
   import '../styles/emphasis.css';
+  import '../styles/lab.css';
   import './state/motion.svelte.ts';
   import { onMount } from 'svelte';
   import IntensityDial from './components/IntensityDial.svelte';
@@ -17,6 +18,7 @@
   import Concept from './views/Concept.svelte';
   import TeachBack from './views/TeachBack.svelte';
   import Grid from './views/Grid.svelte';
+  import Lab from './views/Lab.svelte';
   import OutagesPanel from './views/OutagesPanel.svelte';
   import StatusStrip from './components/StatusStrip.svelte';
   import TickerBand from './components/TickerBand.svelte';
@@ -81,6 +83,8 @@
       <Concept id={route.id} />
     {:else if route.view === 'teachback'}
       <TeachBack id={route.id} />
+    {:else if route.view === 'lab'}
+      <Lab id={route.id} />
     {/if}
   {/if}
 </main>
