@@ -46,6 +46,19 @@ export function markPixels(h: Health): Uint8Array {
   return d;
 }
 
+/** A hollow ink triangle on clear: the misconception mark (SCR-10b). */
+export function trianglePixels(): Uint8Array {
+  const n = PIXEL_SIZE;
+  const { d, set } = canvas();
+  // Apex at the top center, base along row 13; edges 2 px wide.
+  for (let y = 2; y <= 13; y++) {
+    const half = Math.round(((y - 2) / 11) * 6.5);
+    for (const t of [0, 1]) { set(7 - half + t, y, INK); set(8 + half - t, y, INK); }
+  }
+  for (let x = 1; x < n - 1; x++) { set(x, 13, INK); set(x, 12, INK); }
+  return d;
+}
+
 /** White diagonal stripes on clear, 8 px period. Tinted ink per instance and laid over the fill. */
 export function hatchPixels(): Uint8Array {
   const { d, set } = canvas(8);
@@ -68,6 +81,12 @@ export function markTexture(h: Health): DataTexture {
   let t = marks.get(h);
   if (!t) { t = texture(markPixels(h), PIXEL_SIZE); marks.set(h, t); }
   return t;
+}
+
+let triangle: DataTexture | null = null;
+export function triangleTexture(): DataTexture {
+  if (!triangle) triangle = texture(trianglePixels(), PIXEL_SIZE);
+  return triangle;
 }
 
 let hatch: DataTexture | null = null;

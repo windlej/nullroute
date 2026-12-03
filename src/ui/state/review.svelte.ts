@@ -1,4 +1,5 @@
 // Review session state (SRS-01, SRS-04, SRS-05). Reads the bundle, builds the queue, stores reviews.
+import { emitMapEvent } from './map-events.svelte.ts';
 import { loadBundle } from '../../content/loader.ts';
 import { openDb, type NullRouteDb, type StoredCard } from '../../data/db.ts';
 import { cardsRepo } from '../../data/repositories/cards.ts';
@@ -25,7 +26,6 @@ export const review = $state({
 });
 
 /** One entry per stored review, for the map's packet propagation (MAP-09). */
-export const reviewEvents = $state({ seq: 0, concept: '' });
 
 let db: NullRouteDb | null = null;
 let cards: Record<string, Card> = {};
@@ -110,8 +110,7 @@ export async function rate(rating: Rating): Promise<void> {
     await cardsRepo(db).put(row);
     await reviewsRepo(db).add({ cardId: c.id, timestamp: reviewedAt, rating, responseMs, confidence: review.confidence });
     stored[c.id] = row;
-    reviewEvents.concept = c.concept;
-    reviewEvents.seq += 1;
+    emitMapEvent('review', [c.concept]);
     review.index += 1;
     show();
   } finally {

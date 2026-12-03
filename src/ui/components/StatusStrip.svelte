@@ -10,6 +10,7 @@
     outages: [strings.status.outages, strings.status.outagesUnit],
     blast: [strings.status.blast, strings.status.blastUnit],
     streak: [strings.status.streak, strings.status.streakUnit],
+    testimony: [strings.status.testimony, strings.status.testimonyUnit],
   } as const;
 </script>
 

@@ -4,7 +4,7 @@ import {
 } from 'three';
 import type { NodeType } from '../core/schema/index.ts';
 import { dimColor, nodeHalf } from './nodes.ts';
-import { markTexture } from './pixels.ts';
+import { markTexture, triangleTexture } from './pixels.ts';
 import type { Health } from '../core/scoring/health.ts';
 import { HEALTH_STYLE, linkMaterial, nodeColor } from './materials.ts';
 import { buildRings } from './rings.ts';
@@ -82,6 +82,27 @@ export function buildMarks(
     sp.userData.mark = MARKS[h];
     sp.userData.health = h;
     sp.userData.baseX = n.x;
+    sp.renderOrder = 2;
+    g.add(sp);
+  }
+  return g;
+}
+
+/** A hollow triangle above the health mark of each concept whose latest teach-back ticked a misconception (SCR-10b). */
+export function buildMisconceptionMarks(
+  nodes: { id: string; node_type?: NodeType; x: number; y: number; z: number }[], flagged: ReadonlySet<string>, health: Record<string, Health>, dim: Record<string, number> = {},
+): Group {
+  const g = new Group();
+  g.userData.kind = 'misconceptions';
+  for (const n of nodes) {
+    if (!flagged.has(n.id)) continue;
+    const d = dim[n.id] ?? 0;
+    const sp = new Sprite(new SpriteMaterial({ map: triangleTexture(), transparent: true, opacity: 1 - d * 0.8, depthTest: false }));
+    const hy = n.node_type ? nodeHalf(n.node_type)[1] : 1;
+    const markSize = 1.6 + markScale(health[n.id] ?? 'unseen') * 1.4;
+    sp.scale.set(2.2, 2.2, 1);
+    sp.position.set(n.x, n.y + hy + 1.2 + markSize + 1.6, n.z);
+    sp.userData.mark = 'misconception';
     sp.renderOrder = 2;
     g.add(sp);
   }

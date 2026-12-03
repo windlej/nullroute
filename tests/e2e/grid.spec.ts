@@ -92,7 +92,7 @@ test('axe finds no violations on the Grid', async ({ page }) => {
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 });
 
-test('keyboard only: select, read health, mastery, due, read a link, open with Enter (A11Y-01)', async ({ page }) => {
+test('keyboard only: select, read health, mastery, due, read a link, open the node console with Enter (A11Y-01, MAP-12c)', async ({ page }) => {
   await seed(page, [...seedCards('net-ipv4-addressing', 0, 'easy'), ...seedCards('net-arp', 40)]);
   await page.goto('/#/grid');
   await expect(page.getByTestId('concept-row').first()).toBeVisible();
@@ -115,6 +115,12 @@ test('keyboard only: select, read health, mastery, due, read a link, open with E
   expect(await row.getByTestId('mastery').textContent()).toMatch(/^\d\.\d\d$/);
   expect(await row.getByTestId('due').textContent()).toMatch(/^\d+$/);
   expect(await row.getByTestId('prereq-link').first().textContent()).toMatch(/Healthy|Aging|Down|Unseen|Locked/);
+  // Enter opens the node console and moves focus to its first action (MAP-12c); its concept link opens the page.
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('node-console')).toBeVisible();
+  await expect(page.locator('[data-testid="node-console"] [data-action]:focus')).toHaveCount(1);
+  const open = page.getByTestId('node-console').getByRole('link', { name: 'Open concept page' });
+  await open.focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#\/concept\/net-default-gateway$/);
 });

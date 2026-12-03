@@ -7,13 +7,17 @@ import {
 import type { Graph } from '../core/schema/index.ts';
 import type { Health } from '../core/scoring/health.ts';
 import { buildNodeArt, buildNodeMeshes, NODE_RADIUS, nodeHalf } from './nodes.ts';
-import { buildHealthLinks, buildMarks, buildOverlays, colorNodes, linkStyleSummary } from './health.ts';
+import { buildHealthLinks, buildMarks, buildMisconceptionMarks, buildOverlays, colorNodes, linkStyleSummary } from './health.ts';
 import { visibleSet, type Rect, type Zoom } from './camera.ts';
 import { fitCamera, viewDirection } from './fit.ts';
 import { pickAt } from './picking.ts';
 import { createLoop } from './loop.ts';
+import { buildRings, ringCount } from './rings.ts';
 
 export type { Rect } from './camera.ts';
+
+/** One stepped frame of the arrival ring (MAP-13c): 4 steps per second, the packet rate. */
+const PULSE_MS = 250;
 
 export interface HealthInput {
   nodes: Record<string, Health>;
@@ -21,6 +25,8 @@ export interface HealthInput {
   due: Record<string, number>;
   /** Link outage targets as `from>to`. */
   outages: string[];
+  /** Concepts whose latest teach-back ticked a misconception (SCR-10b). */
+  misconceptions?: string[];
 }
 export interface SceneHandle {
   setHealth(h: HealthInput): string;
@@ -34,6 +40,10 @@ export interface SceneHandle {
   setPackets(p: { from: string; to: string; t: number }[]): void;
   /** Called with the node under the pointer, or null when it leaves every node. */
   onHover(fn: (id: string | null) => void): void;
+  /** Fits the camera to these nodes, or to every visible node when null (MAP-14). */
+  fitTo(ids: string[] | null): void;
+  /** One ring steps out around each node for one step, on packet arrival (MAP-13c). */
+  pulse(ids: string[]): void;
   /** Plain drops the floor shadows (STY-01). */
   setPlain(plain: boolean): void;
   onPick(fn: (id: string) => void): void;
@@ -86,6 +96,7 @@ export function mountScene(canvas: HTMLCanvasElement, graph: Graph): SceneHandle
   let layoutFn: (() => void) | null = null;
   let hoverFn: ((id: string | null) => void) | null = null;
   let dim: Record<string, number> = {};
+  let fitIds: Set<string> | null = null;
 
   const render = () => renderer.render(scene, camera);
   const loop = createLoop((step) => {
@@ -103,7 +114,9 @@ export function mountScene(canvas: HTMLCanvasElement, graph: Graph): SceneHandle
   });
 
   function frame(): void {
-    const nodes = graph.nodes.filter((n) => visible.has(n.id));
+    const shown = graph.nodes.filter((n) => visible.has(n.id));
+    const picked = fitIds ? shown.filter((n) => fitIds!.has(n.id)) : [];
+    const nodes = picked.length ? picked : shown;
     const r = free ?? { x: 0, y: 0, w: size.w, h: size.h };
     if (r.w < 8 || r.h < 8 || size.w < 8) return;
     const pts = nodes.map((n) => new Vector3(n.x, n.y, n.z));
@@ -127,6 +140,7 @@ export function mountScene(canvas: HTMLCanvasElement, graph: Graph): SceneHandle
     art.add(buildNodeArt({ nodes, health: health.nodes, dim, floorY, shadows: !plain }));
     dynamic.add(buildHealthLinks(links));
     dynamic.add(buildMarks(nodes, health.nodes, dim));
+    dynamic.add(buildMisconceptionMarks(nodes, new Set(health.misconceptions ?? []), health.nodes, dim));
     const mids = health.outages.flatMap((o) => {
       const [f, t] = o.split('>');
       const a = at.get(f!), b = at.get(t!);
@@ -221,6 +235,25 @@ export function mountScene(canvas: HTMLCanvasElement, graph: Graph): SceneHandle
         packets.add(m, rim);
       }
       render();
+    },
+    fitTo(ids) {
+      fitIds = ids && ids.length ? new Set(ids) : null;
+      frame();
+      render();
+    },
+    pulse(ids) {
+      const g = new Group();
+      for (const id of ids) {
+        const n = at.get(id);
+        if (!n || !visible.has(id)) continue;
+        const [hx, hy, hz] = nodeHalf(n.node_type);
+        const inner = Math.max(hx, hz) + 0.8 + ringCount(health.due[id] ?? 0) * 0.7;
+        g.add(buildRings({ x: n.x, y: n.y - hy + 0.6, z: n.z }, 1, inner));
+      }
+      if (g.children.length === 0) return;
+      scene.add(g);
+      render();
+      setTimeout(() => { scene.remove(g); render(); }, PULSE_MS);
     },
     onHover(fn) { hoverFn = fn; },
     onPick(fn) { pickFn = fn; },

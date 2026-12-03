@@ -33,15 +33,37 @@ M = (w_r * R + w_l * L + w_t * T) / (w_r + w_l + w_t)
 
 - **Raise** a link outage when a link goes Down (H below 0.70). **Clear** it when H recovers to 0.80 or more (hysteresis, so it does not flap).
 - **Raise** a node outage when a node that was Healthy drops below M 0.5. **Clear** it when M recovers to 0.6 or more.
+- **Passing-review rule (CL-084):** right after any review, FSRS retrievability is 1, whatever the rating, so a failed recall would lift R_seen and M. An outage therefore clears only when its clear condition holds and, on each concept in it (both ends of a link, or the node), the latest review of every card reviewed since the raise was rated Hard or better. The raise rules are unchanged. The forecast is unaffected, because it assumes no further reviews.
+
+**Clear test vectors (link A>B raised at t0, clear condition met):**
+
+| Reviews on A and B after t0 | Clears |
+| --- | --- |
+| none | yes |
+| card a1: Again | no |
+| card a1: Again, then Hard | yes |
+| card a1: Good; card b1: Again | no |
+
 - **Severity is blast radius:** the count of concepts that transitively depend on the broken one. The Outages panel sorts by blast radius.
-- **Fix paths** are offered per outage: review the concept’s due cards, run its lab, or redo its teach-back.
+- **Fix paths** are offered per cause, in incident fix order: review the concept’s due cards, run its lab, or redo its teach-back.
+
+## Incidents (CL-083)
+
+- **Cause** of an outage: a node outage’s node, or a link outage’s endpoint with the lower R_seen (the prerequisite on a tie).
+- **Grouping:** two active outages share an incident when their causes are the same concept or one cause is a transitive prerequisite of the other. Incidents are the connected groups under that relation.
+- **Roots:** the causes in an incident with no transitive prerequisite among its other causes.
+- **Blast radius:** the size of the union of the member outages’ blast sets, not their sum. The Outages panel sorts incidents by it.
+- **Opened:** the earliest member’s raise time. **Time open:** now minus opened.
+- **State:** Working once a review of a card on a concept in a member outage, a lab run of a lab listing one, or a teach-back on one is stored after the incident opened; otherwise Open. An incident clears when its last member outage clears.
+- **Fix order:** roots by blast radius, largest first, then the other causes by stage, then ID. Ties break by ID.
+- **Fix estimate (MAP-04f):** per root, the count of member outages whose clear condition would hold if every due card of the root were reviewed now and rated Hard or better, so its R is 1. It is an estimate and is labeled as one.
 
 ## Teach-back
 
 1. Choose a concept. Write your explanation without notes. A timer is optional.
 2. Reveal the author’s rubric. Tick the key points you actually stated. Tick any misconceptions that appear in your text.
 3. Score is hits divided by total key points, minus the misconception penalty. The text and ticks are stored.
-4. Teach-back re-queues on a fixed ladder of 1, 7, 30, and 90 days. A score below 0.6 resets the ladder.
+4. Teach-back re-queues on a fixed ladder of 1, 7, 30, and 90 days (SCR-09). The first teach-back sets step 1. Each later teach-back scoring 0.6 or more moves one step up; a score below 0.6 resets to step 1. The step stays at 90 once reached. The next date is the latest teach-back plus the step’s days.
 
 Rubric items must be observable (“states that…”, “gives an example of…”). That keeps self-scoring honest.
 

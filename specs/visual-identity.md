@@ -22,7 +22,7 @@ A three-position setting controls how loud the style gets. The default is 1 Prin
 
 Reduced-motion preference stops tickers, jitter, glitch, the Aging blink, and the Down shake at every level.
 
-The status count strip (due, outages, blast radius, streak) shows at every level. From Print up it is styled as a pill band.
+The status count strip (due, outages, blast radius, streak, teach-backs due) shows at every level. From Print up it is styled as a pill band.
 
 The 2 px ink outline and the state marks (pip, X, sparkle, hatch) show at every level. Marigold, vermilion, and stone fills fall below 3:1 against paper on their own, so they never carry state alone.
 
@@ -62,6 +62,10 @@ All fills are solid. Verify contrast with a checker: 4.5:1 for body text, 3:1 fo
 - **Wireframe mesh** for the 3D floor.
 - **Sticker labels** for status, such as an original EXPLICIT PACKETS tag on labs that use raw captures.
 - **Fine grain** overlay at level 2 only, built from SVG noise at low opacity.
+- **Stamps** (MAP-13a): an ink-outlined label naming a state change, such as `AGING > HEALTHY +0.14`. It stamps in 2 steps (scale 1.15, then 1) at 4 steps per second; without steps under reduced motion.
+- **CLEARED sticker** (MAP-13b): replaces an outage spark with `CLEARED` and the time open. Ink on card, no color, because nothing needs attention.
+- **Misconception mark** (SCR-10b): a hollow ink triangle above the node, with a text label in the list.
+- **Event ticker** (STY-06a): the last 5 map events as time, kind, target, and new state. Values only.
 
 ## 3D scene art direction
 

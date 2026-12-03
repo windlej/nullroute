@@ -72,7 +72,7 @@ The rest stays free by staying local. Tests run on your machine or in GitHub Act
 
 1. **Build:** `scripts/` validates `/content`, renders Markdown bodies to HTML, computes the force-directed layout, and emits `content.json` and `graph.json` (with node positions), each stamped with a content hash, into `public/` (git-ignored; `npm run dev` and `npm run build` run the script first). Cards for platforms that are not shipped are left out with their views. Duplicate concept, card, and lab IDs fail the build. Files for platforms not shipped (ios, junos, fortios) are validated and left out.
 2. **Load:** `src/ui/state` loads the bundle through `src/content`, reads the progress database through `data`, and calls `core` to compute derived state (retrievability, mastery, health, outages). It writes outage raise and clear transitions and the daily snapshot (SCR-07) back through `data`.
-3. **Act:** reviews, lab runs, and teach-backs write to IndexedDB. Derived state recomputes and the views update.
+3. **Act:** reviews, lab runs, and teach-backs write to IndexedDB. Derived state recomputes and the views update. Each stored review, completed lab run, and stored teach-back emits one map event on a single bus in `src/ui/state/map-events.svelte.ts` (MAP-09). The bus runs the propagation, the state-change stamps, the outage and incident clear stickers, and the live-region line (MAP-13, A11Y-05). `core` computes the transitions and returns codes and data; `ui` renders strings (CL-032).
 4. **Orphans:** if a content ID disappears, its progress is kept and flagged as orphaned instead of deleted (DAT-04).
 5. **Export:** the progress export records `schemaVersion` and the content hash of the loaded bundle (DAT-02d).
 
@@ -109,6 +109,9 @@ Derived, not stored: leech status comes from `lapses` and the leech threshold (S
 | Due card count | Concentric rings around the node, one per due card up to 8, then a count label |
 | Link health | Color, dash pattern, gap and spark when Down |
 | Outage | Four-point spark glyph at the link midpoint, stepped animation |
+| Cleared outage (MAP-13b) | CLEARED sticker with time open at the link midpoint, in place of the spark, until the user leaves the view |
+| Health state change (MAP-13a) | Stamp label above the node: old state, new state, M change |
+| Misconception (SCR-10b) | Hollow ink triangle above the node |
 | Selection | Cobalt outline |
 | Lab topology | Same node meshes in a separate scene state, packets animate along links |
 
@@ -130,7 +133,9 @@ Derived, not stored: leech status comes from `lapses` and the leech threshold (S
 | Read a node's health, mastery, and due count | Columns in its row |
 | Read a link's health | The prerequisites column of the dependent row |
 | Change zoom level (all domains, one domain, one concept) | Zoom control and domain filter |
-| Open the selected concept | Enter on its row |
+| Open the node console and choose an action (MAP-12) | Enter on its row, then the console’s buttons |
+| Open the selected concept | Double-click its row, or the console’s concept link |
+| Show an incident on the map (MAP-14) | Select the incident in the Outages list |
 | Open an outage and choose a fix path | The Outages panel |
 | Follow a packet's path in a lab | The 2D trace list and 2D topology view |
 
@@ -157,12 +162,13 @@ Each view lives in `src/ui/views`. Views read derived state from `src/ui/state` 
 
 | View | Requirements |
 | --- | --- |
-| Grid: 2D list and table, lazy 3D canvas | MAP-01 to MAP-05, MAP-07, A11Y-01 |
-| Concept page | CNT-08, REF-03a, REF-03c, REF-03d, SCR-02, SCR-03 |
+| Grid: 2D list and table, lazy 3D canvas | MAP-01 to MAP-05, MAP-07, MAP-13, A11Y-01, A11Y-05 |
+| Node console (a window on the Grid) | MAP-12, SCR-09, SCR-10b |
+| Concept page | CNT-08, REF-03a, REF-03c, REF-03d, SCR-02, SCR-03, SCR-10a |
 | Review | SRS-01 to SRS-05, SRS-06, SRS-07b, REF-04b |
 | Lab: terminal, objectives, hints, reset, 2D and 3D topology | LAB-04, LAB-05, LAB-08, LAB-09, LAB-12, REF-03b |
 | Dashboard | SCR-04, SCR-05, SCR-06, SCR-08 |
-| Outages panel | MAP-04b, MAP-04c |
+| Outages panel, with the scene | MAP-04b to MAP-04g, MAP-14 |
 | Ticker band and status strip | STY-06, VOX-08 |
 | Settings | STY-01, STY-02, PLT-02c, SRS-02 caps, SCR-01 weights, study-day rollover hour |
 | Export and import | DAT-02 |

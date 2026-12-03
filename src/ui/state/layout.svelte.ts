@@ -14,7 +14,7 @@ export const layout = $state({
 mq?.addEventListener('change', (e) => { layout.narrow = e.matches; });
 
 /** Whether the scene shows on this route at this width. */
-export const sceneWanted = (view: string): boolean => (view === 'grid' || view === 'review') && (!layout.narrow || layout.sceneOpen);
+export const sceneWanted = (view: string): boolean => (view === 'grid' || view === 'review' || view === 'outages') && (!layout.narrow || layout.sceneOpen);
 
 /** Attachment: reports the element's viewport rectangle as the free area while it is mounted. */
 export function trackFree(node: HTMLElement): () => void {

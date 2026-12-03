@@ -45,6 +45,18 @@ describe('dependentHops (MAP-09)', () => {
       ['net-default-gateway>net-icmp-ping'],
     ]);
   });
+  it('from several sources, releases each dependent on its shortest hop (MAP-09b)', () => {
+    const h = dependentHops(['net-arp', 'net-cidr-subnet-masks'], graph.links);
+    expect(Object.fromEntries(h.distance)).toEqual({ 'net-default-gateway': 1, 'net-icmp-ping': 2 });
+    expect(h.hops.map((links) => links.map((l) => `${l.from}>${l.to}`).sort())).toEqual([
+      ['net-arp>net-default-gateway', 'net-cidr-subnet-masks>net-default-gateway'],
+      ['net-default-gateway>net-icmp-ping'],
+    ]);
+  });
+  it('a source that depends on another source is not a dependent (MAP-09b)', () => {
+    const h = dependentHops(['net-arp', 'net-default-gateway'], graph.links);
+    expect(Object.fromEntries(h.distance)).toEqual({ 'net-icmp-ping': 1 });
+  });
   it('a leaf has no hops', () => {
     expect(dependentHops('net-icmp-ping', graph.links).hops).toEqual([]);
   });

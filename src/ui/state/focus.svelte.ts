@@ -40,12 +40,29 @@ function tick(): void {
 
 export function setFocus(id: string | null): void {
   if (id === focus.id) return;
-  focus.id = id;
   const rel: Record<string, Relation> = {};
   if (id !== null) {
     const r = relatedSet(id, links);
     for (const c of ids) rel[c] = c === id ? 'focus' : r.prerequisites.has(c) ? 'prereq' : r.dependents.has(c) ? 'dependent' : 'other';
   }
+  apply(id, rel);
+}
+
+/** The incident shown on the map (MAP-14): its concepts are lit, the rest dim, and the camera fits them. */
+export const incidentView = $state({ key: null as string | null, ids: null as string[] | null });
+
+/** Lights a set of concepts and dims the rest, as MAP-08 does for one concept. null clears it. */
+export function setFocusSet(key: string | null, set: string[] | null): void {
+  incidentView.key = key;
+  incidentView.ids = set;
+  if (key === null || set === null) { if (focus.id?.startsWith('set:')) apply(null, {}); return; }
+  const rel: Record<string, Relation> = {};
+  for (const c of ids) rel[c] = set.includes(c) ? 'focus' : 'other';
+  apply(`set:${key}`, rel);
+}
+
+function apply(id: string | null, rel: Record<string, Relation>): void {
+  focus.id = id;
   focus.relation = rel;
   target = Object.fromEntries(ids.map((c) => [c, id !== null && rel[c] === 'other' ? DIM_STEPS : 0]));
   if (timer) { clearTimeout(timer); timer = null; }

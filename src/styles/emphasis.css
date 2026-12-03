@@ -16,3 +16,49 @@
 .emph-3 { border-width: 3px; background: var(--marigold); font-size: 1rem; }
 .emph-4 { border-width: 4px; background: var(--vermilion); font-size: 1.1rem; font-weight: 700; }
 .emph-5 { border-width: 5px; background: var(--vermilion); font-size: 1.2rem; font-weight: 700; box-shadow: 6px 6px 0 var(--ink); }
+
+/* State-change stamp (MAP-13a): ink outline on card, stamped in 2 steps at 4 steps per second (scale 1.15, then 1).
+   No color: the health mark beside it carries the state. No steps at Plain or under reduced motion. */
+.stamp {
+  display: inline-block;
+  margin: 0.15rem 0.35rem 0 0;
+  padding: 0 0.3rem;
+  font: 700 11px/1.5 var(--font-code);
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--card);
+  border: 2px solid var(--ink);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+@keyframes stamp-in {
+  0% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+:root:not(.intensity-0):not([data-reduced-motion='true']) .stamp {
+  animation: stamp-in 0.5s steps(2, jump-none) 1;
+}
+
+.scene-stamp {
+  position: absolute;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+/* CLEARED sticker (MAP-13b): ink on card, in place of the outage spark. */
+.cleared-sticker {
+  position: absolute;
+  translate: -50% -50%;
+  white-space: nowrap;
+}
+
+.cleared-tag {
+  margin-inline-start: 0.25rem;
+}
+
+/* Cleared needs no attention, so it carries no color. */
+.cleared-sticker,
+.cleared-tag {
+  background: var(--card);
+}

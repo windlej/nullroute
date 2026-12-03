@@ -4,6 +4,7 @@ import { createLabRuntime, type LabDefinition, type LabRuntime, type ObjectiveRe
 import { hopsOf, layoutLab, playHops, traceRows, type Hop, type LabLayout, type TraceRow } from '../../scene/packets.ts';
 import { recordLabRun } from './mastery.svelte.ts';
 import { reducedMotion } from './motion.svelte.ts';
+import { emitMapEvent } from './map-events.svelte.ts';
 
 export interface TermLine { kind: 'in' | 'out' | 'err'; text: string }
 export interface Terminal { nodeId: string; hostname: string; session: SessionId; prompt: string; lines: TermLine[] }
@@ -56,6 +57,7 @@ async function refresh(): Promise<void> {
       labId: lab.def.id, seed: 0, startedAt, hintsUsed: lab.hintsRevealed, resets: lab.resets,
       objectiveResults: Object.fromEntries(lab.objectives.map((o) => [o.id, o.met])),
     });
+    emitMapEvent('lab', [...lab.def.concepts]);
   }
 }
 

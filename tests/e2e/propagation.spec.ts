@@ -69,3 +69,39 @@ test('under reduced motion every state changes at once and no packet draws (MAP-
   await expect(page.locator('[data-testid="concept-row"][data-held="true"]')).toHaveCount(0);
   expect(await page.evaluate(() => (window as unknown as { maxPackets: number }).maxPackets)).toBe(0);
 });
+
+// MAP-09c, MAP-09d: a teach-back stored away from the scene plays when the Grid next shows.
+test('a saved teach-back sends packets from its concept when the Grid opens (MAP-09c, MAP-09d)', async ({ page }) => {
+  await page.goto('/#/grid');
+  await watchPackets(page);
+  await page.goto('/#/teachback/net-default-gateway');
+  await page.getByLabel('Your explanation').fill('My own words about the concept.');
+  await page.getByRole('button', { name: 'Show rubric' }).click();
+  await page.getByLabel('Fixture key point one').check();
+  await page.getByRole('button', { name: 'Save teach-back' }).click();
+  await page.getByRole('link', { name: 'Open the Grid' }).click();
+  const canvas = page.getByTestId('scene-canvas');
+  await expect(canvas).toHaveAttribute('data-release-log', JSON.stringify([['net-icmp-ping']]), { timeout: 6000 });
+  expect(await page.evaluate(() => (window as unknown as { maxPackets: number }).maxPackets)).toBeGreaterThan(0);
+});
+
+// MAP-09b: a completed lab sends packets from every concept it lists; each dependent goes on its shortest hop.
+test('completing a lab sends packets from each of its concepts (MAP-09b)', async ({ page }) => {
+  await page.goto('/#/grid');
+  await watchPackets(page);
+  await page.goto('/#/lab/lab-dead-air');
+  const run = async (node: string, line: string) => {
+    await page.getByTestId(`lab-tab-${node}`).click();
+    await page.getByTestId('terminal-input').fill(line);
+    await page.getByTestId('terminal-input').press('Enter');
+  };
+  await run('ws1', 'ip route');
+  await run('gw', 'vtysh');
+  await run('gw', 'show ip route');
+  await page.getByTestId('question-choice-1').click();
+  await run('ws1', 'ip route add default via 10.0.1.1');
+  await expect(page.getByTestId('lab-complete')).toBeVisible();
+  await page.getByTestId('lab-grid-link').click();
+  // Lab concepts: net-default-gateway, net-arp, net-ipv4-addressing. Their dependents are one hop away.
+  await expect(page.getByTestId('scene-canvas')).toHaveAttribute('data-release-log', JSON.stringify([['net-cidr-subnet-masks', 'net-icmp-ping']]), { timeout: 6000 });
+});

@@ -4,6 +4,7 @@
   import { getDb } from '../state/settings.svelte.ts';
   import { teachbacksRepo } from '../../data/repositories/teachbacks.ts';
   import { teachbackScore } from '../../core/scoring/teachback.ts';
+  import { emitMapEvent } from '../state/map-events.svelte.ts';
   import { preferences } from '../state/preferences.svelte.ts';
   import { strings } from '../strings.ts';
 
@@ -15,6 +16,8 @@
   let keyTicks = $state<boolean[]>([]);
   let missTicks = $state<boolean[]>([]);
   let saved = $state<number | null>(null);
+  const hits = $derived(keyTicks.filter(Boolean).length);
+  const misses = $derived(missTicks.filter(Boolean).length);
 
   $effect(() => {
     void openConcept(id).then(() => {
@@ -30,6 +33,7 @@
     const misconceptionHits = missTicks.flatMap((t, i) => (t ? [i] : []));
     const score = teachbackScore({ keyPoints: r.key_points.length, keyPointHits: keyPointHits.length, misconceptionHits: misconceptionHits.length });
     await teachbacksRepo(getDb()).add({ conceptId: id, timestamp: Date.now(), text: explanation, keyPointHits, misconceptionHits, score });
+    emitMapEvent('teachback', [id]);
     saved = score;
   }
 </script>
@@ -69,7 +73,13 @@
             {#if saved === null}
               <button type="button" onclick={save}>{text(strings.teachback.save)}</button>
             {:else}
-              <p>{text(strings.teachback.score)}: <output data-testid="teachback-score">{saved.toFixed(3)}</output></p>
+              <!-- SCR-10a: hits over total, misconceptions ticked, score to 2 decimals. -->
+              <dl class="teachback-result" role="status" data-testid="teachback-result">
+                <dt>{text(strings.teachback.keyPointsHit)}</dt><dd data-testid="teachback-hits">{hits} / {rubric.key_points.length}</dd>
+                <dt>{text(strings.teachback.misconceptionCount)}</dt><dd data-testid="teachback-misses">{misses}</dd>
+                <dt>{text(strings.teachback.score)}</dt><dd><output data-testid="teachback-score">{saved.toFixed(2)}</output></dd>
+              </dl>
+              <a class="button" href="#/grid">{text(strings.teachback.gridLink)}</a>
             {/if}
           </div>
         {/if}

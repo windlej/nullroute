@@ -38,10 +38,9 @@
   import { strings } from './strings.ts';
   import SceneStage from './components/SceneStage.svelte';
   import { layout, sceneWanted } from './state/layout.svelte.ts';
-  import { map, loadMap } from './state/map.svelte.ts';
+  import { map } from './state/map.svelte.ts';
   import { untrack } from 'svelte';
-  import { reviewEvents } from './state/review.svelte.ts';
-  import { propagate } from './state/propagation.svelte.ts';
+  import { mapEvents, playMapEvents, clearMarks, logText } from './state/map-events.svelte.ts';
 
   let hash = $state(typeof location === 'undefined' ? '' : location.hash);
   let ready = $state(false);
@@ -72,15 +71,11 @@
   $effect(() => { if (showScene && map.status === 'ready') sceneMounted = true; });
   const demo = import.meta.env.MODE === 'demo';
 
-  // Each stored review sends packets to the concept's dependents (MAP-09). Here, so leaving the view keeps it going.
-  let lastSeq = reviewEvents.seq;
-  $effect(() => {
-    const seq = reviewEvents.seq;
-    if (seq === lastSeq) return;
-    lastSeq = seq;
-    const concept = reviewEvents.concept;
-    untrack(() => { void propagate(concept, map.rows, () => loadMap()); });
-  });
+  // Map events (MAP-09a to MAP-09d): a stored review, lab run, or teach-back plays on the Grid or the Review queue,
+  // here, so leaving the view keeps it going. Stamps and stickers clear when the view changes (MAP-13a, MAP-13b).
+  const eventView = $derived(ready && (route.view === 'grid' || route.view === 'review'));
+  $effect(() => { void route.view; untrack(clearMarks); });
+  $effect(() => { if (eventView && mapEvents.pending > 0) untrack(() => { void playMapEvents(); }); });
 
   $effect(() => { if (ready) rememberView(hash); });
   $effect(() => { if (ready) { void hash; void refreshStatus(); } });
@@ -109,6 +104,8 @@
       </div>
     </div>
   </header>
+  <!-- One polite line of facts per map event (A11Y-05). -->
+  <p class="sr-only" role="status" aria-live="polite" data-testid="event-line">{mapEvents.latest.map(logText).join('. ')}</p>
   <main class="desk">
     {#if ready}
       {#if route.view === 'grid'}

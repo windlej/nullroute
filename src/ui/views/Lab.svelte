@@ -56,6 +56,7 @@
         {#if lab.complete}
           <WindowFrame title={text(strings.lab.completeTitle)} class="lab-block" role="status" testid="lab-complete">
             <p>{text(strings.lab.complete)}</p>
+            <p><a class="button" href="#/grid" data-testid="lab-grid-link">{text(strings.lab.gridLink)}</a></p>
             {#if lab.def.walkthrough}
               <h3>{text(strings.lab.walkthrough)}</h3>
               <p class="story">{lab.def.walkthrough}</p>

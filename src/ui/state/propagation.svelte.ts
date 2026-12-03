@@ -31,10 +31,11 @@ function clear(): void {
 }
 
 /**
- * Starts a propagation from `concept`, holding the dependents' current rows. `reload` fetches the new state;
+ * Starts a propagation from one or more concepts (MAP-09a to MAP-09c), holding the dependents' rows as given.
+ * Each dependent is released on its shortest hop from any source. `reload` fetches the new state;
  * held values cover it until each packet arrives.
  */
-export async function propagate(concept: string, rows: MapRow[], reload: () => Promise<void>): Promise<void> {
+export async function propagate(concept: string | string[], rows: MapRow[], reload: () => Promise<void>): Promise<void> {
   clear();
   const links: Link[] = rows.flatMap((r) => r.prereqs.map((p) => ({ from: p.id, to: r.id })));
   const { distance, hops } = dependentHops(concept, links);

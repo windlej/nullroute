@@ -17,6 +17,16 @@ The product is a map of what you understand, rendered as a living network.
 - **Setlist:** a custom learning plan, ordered by prerequisites and your weekly hours (see `curriculum.md`).
 - **Postmortems:** after each lab you write what broke, the evidence, the fix, and how to prevent it.
 
+## Interaction principles (CL-080)
+
+1. **Every action starts at a node and returns to it.** Review, lab, and teach-back open from the node console on the Grid, and their results come back to the node.
+2. **Every result shows on the map.** Reviews, completed labs, and teach-backs each produce a stepped scene event and a line of text.
+3. **An outage belongs to an incident.** An incident has a cause, a clock, a fix order, and a visible close.
+4. **A study day is a shift.** It opens with a handover of what changed and closes with a report.
+5. **All pressure comes from real data.** Sabotage picks only author-written faults. Nothing changes mastery or health except reviews, labs, and teach-backs (SCR-02).
+
+Not in scope: XP, levels, badges, leaderboards, celebration copy, idle camera motion, eased animation, and any mechanic that decays or breaks a node without a real review.
+
 ## Platform ecosystems
 
 Concepts are vendor-neutral. Platform-specific commands, output, and quirks live in **platform views**, one file per concept per platform (see `content-schema.md`). Linux stays in the build as the host platform, because every lab needs end hosts and servers.

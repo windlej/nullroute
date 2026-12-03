@@ -39,13 +39,18 @@ export interface Hops {
   hops: Link[][];
 }
 
-/** Breadth-first hops from `id` to its dependents, for packets sent after a review (MAP-09). */
-export function dependentHops(id: string, links: Link[]): Hops {
-  const distance = new Map<string, number>([[id, 0]]);
+/**
+ * Breadth-first hops from one or more sources to their dependents, for packets sent after a review, a completed
+ * lab, or a teach-back (MAP-09). Each dependent is reached on its shortest hop from any source; sources are never
+ * dependents.
+ */
+export function dependentHops(source: string | readonly string[], links: Link[]): Hops {
+  const sources = typeof source === 'string' ? [source] : [...new Set(source)];
+  const distance = new Map<string, number>(sources.map((s) => [s, 0]));
   const hops: Link[][] = [];
-  let frontier = [id];
+  let frontier = sources;
+  let d = 0;
   while (frontier.length) {
-    const d = distance.get(frontier[0]!)!;
     const step: Link[] = [];
     const next: string[] = [];
     for (const l of links) {
@@ -56,7 +61,8 @@ export function dependentHops(id: string, links: Link[]): Hops {
     }
     if (step.length) hops.push(step);
     frontier = next;
+    d += 1;
   }
-  distance.delete(id);
+  for (const s of sources) distance.delete(s);
   return { distance, hops };
 }

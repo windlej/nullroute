@@ -25,10 +25,35 @@ test('the rubric stays hidden until an explanation is entered, then the entry is
   await page.getByLabel('Fixture key point one').check();
   await page.getByLabel('Fixture misconception').check();
   await page.getByRole('button', { name: 'Save teach-back' }).click();
-  await expect(page.getByTestId('teachback-score')).toHaveText('0.400');
+  // SCR-10a: hits over total, misconceptions ticked, score to 2 decimals.
+  await expect(page.getByTestId('teachback-hits')).toHaveText('1 / 2');
+  await expect(page.getByTestId('teachback-misses')).toHaveText('1');
+  await expect(page.getByTestId('teachback-score')).toHaveText('0.40');
 
   await expect.poll(async () => (await rows(page)).length).toBe(1);
   const [row] = await rows(page);
   expect(row).toMatchObject({ conceptId: 'net-default-gateway', text: 'My own words about the concept.', keyPointHits: [0], misconceptionHits: [0], score: 0.4 });
   expect(typeof row!.timestamp).toBe('number');
+});
+
+test('a ticked misconception marks the concept in the list and the scene until a clean teach-back (SCR-10b)', async ({ page }) => {
+  const save = async (miss: boolean) => {
+    await page.goto('/#/teachback/net-default-gateway');
+    await page.getByLabel('Your explanation').fill('My own words about the concept.');
+    await page.getByRole('button', { name: 'Show rubric' }).click();
+    await page.getByLabel('Fixture key point one').check();
+    await page.getByLabel('Fixture key point two').check();
+    if (miss) await page.getByLabel('Fixture misconception').check();
+    await page.getByRole('button', { name: 'Save teach-back' }).click();
+    await expect(page.getByTestId('teachback-score')).toBeVisible();
+  };
+  await save(true);
+  await page.getByRole('link', { name: 'Open the Grid' }).click();
+  const row = page.locator('[data-testid="concept-row"][data-id="net-default-gateway"]');
+  await expect(row.getByTestId('misconception')).toHaveText('MISCONCEPTION');
+  await expect(page.getByTestId('scene-canvas')).toHaveAttribute('data-misconceptions', 'net-default-gateway');
+  await save(false);
+  await page.goto('/#/grid');
+  await expect(row).toBeVisible();
+  await expect(row.getByTestId('misconception')).toHaveCount(0);
 });

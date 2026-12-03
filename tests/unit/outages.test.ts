@@ -8,6 +8,36 @@ const deps = { a: [], b: ['a'], c: ['b'], d: ['b'], e: [] } as Record<string, st
 const linkAB = (H: number | null): OutageInputs => ({ deps, links: [{ from: 'a', to: 'b', H }], nodes: [] });
 const node = (id: string, M: number, everHealthy = true): OutageInputs => ({ deps, links: [], nodes: [{ id, M, everHealthy }] });
 
+// Passing-review rule (CL-084, scoring.md clear test vectors): link a>b raised at t0 = 100, clear condition met.
+describe('an outage clears only after a passing review (MAP-04a, CL-084)', () => {
+  const active: ActiveOutage[] = [{ key: 'link:a>b', kind: 'link', target: 'a>b', raisedAt: 100 }];
+  const withReviews = (latest: OutageInputs['latest']): OutageInputs => ({ ...linkAB(0.9), latest });
+  it('clears with no reviews since the raise', () => {
+    expect(updateOutages(withReviews({}), active).cleared).toEqual(['link:a>b']);
+    expect(updateOutages(withReviews({ a: [{ cardId: 'a1', at: 50, rating: 'again' }] }), active).cleared).toEqual(['link:a>b']);
+  });
+  it('stays active when the latest review of a card since the raise was Again', () => {
+    expect(updateOutages(withReviews({ a: [{ cardId: 'a1', at: 150, rating: 'again' }] }), active).cleared).toEqual([]);
+  });
+  it('clears once that card is next rated Hard', () => {
+    expect(updateOutages(withReviews({ a: [{ cardId: 'a1', at: 200, rating: 'hard' }] }), active).cleared).toEqual(['link:a>b']);
+  });
+  it('checks both ends of a link', () => {
+    const latest = { a: [{ cardId: 'a1', at: 150, rating: 'good' as const }], b: [{ cardId: 'b1', at: 160, rating: 'again' as const }] };
+    expect(updateOutages(withReviews(latest), active).cleared).toEqual([]);
+  });
+  it('applies to node outages too', () => {
+    const nodeActive: ActiveOutage[] = [{ key: 'node:b', kind: 'node', target: 'b', raisedAt: 100 }];
+    const inp = (rating: 'again' | 'good'): OutageInputs => ({ ...node('b', 0.7), latest: { b: [{ cardId: 'b1', at: 120, rating }] } });
+    expect(updateOutages(inp('again'), nodeActive).cleared).toEqual([]);
+    expect(updateOutages(inp('good'), nodeActive).cleared).toEqual(['node:b']);
+  });
+  it('never changes the raise rules', () => {
+    const inp: OutageInputs = { ...linkAB(0.5), latest: { a: [{ cardId: 'a1', at: 150, rating: 'easy' }] } };
+    expect(updateOutages(inp, []).raised.map((o) => o.key)).toEqual(['link:a>b']);
+  });
+});
+
 describe('link outages with hysteresis (MAP-04a)', () => {
   it('raises at 0.65, stays raised at 0.75, clears at 0.82', () => {
     let active: ActiveOutage[] = [];

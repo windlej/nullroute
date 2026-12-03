@@ -8,6 +8,8 @@ import { getDb, loadSettings, settings } from './settings.svelte.ts';
 import { syncOutages, outages } from './outages.svelte.ts';
 import { conceptMastery, type LabRunLite } from '../../core/scoring/mastery.ts';
 import { computeHealth, type Health } from '../../core/scoring/health.ts';
+import { teachbackLadder, type Ladder } from '../../core/scoring/ladder.ts';
+import { retrievability } from '../../core/srs/fsrs.ts';
 import { studyDayEnd } from '../../core/srs/study-day.ts';
 import type { ForecastInput } from '../../core/scoring/forecast.ts';
 
@@ -25,6 +27,12 @@ export interface MapRow {
   nodeType: string;
   health: Health;
   M: number;
+  /** Mastery components (MAP-12a); null when the concept lacks the component. */
+  R: number | null;
+  L: number | null;
+  T: number | null;
+  /** Teach-back ladder and misconception flag (SCR-09, SCR-10b). */
+  ladder: Ladder;
   due: number;
   prereqs: PrereqLink[];
 }
@@ -74,7 +82,9 @@ async function computeMap(now: number): Promise<void> {
       const cards = bundle.cards
         .filter((c) => c.concept === node.id)
         .map((c) => ({ platform: c.platform, suspended: stored[c.id]?.suspended ?? false, state: stored[c.id] ?? null }));
-      const tb = await tbRepo.latest(node.id);
+      const tbs = await tbRepo.forConcept(node.id);
+      const tb = tbs[tbs.length - 1];
+      const ladder = teachbackLadder(tbs.map((t) => ({ timestamp: t.timestamp, score: t.score, misconceptionHits: t.misconceptionHits.length })), now);
       const m = conceptMastery({
         conceptId: node.id, cards, labRuns, labConcepts,
         teachback: tb ? { score: tb.score, timestamp: tb.timestamp } : null,
@@ -84,7 +94,7 @@ async function computeMap(now: number): Promise<void> {
       const labDone = labRuns.some((r) => r.finishedAt !== null && (labConcepts[r.labId] ?? []).includes(node.id));
       const due = cards.filter((c) => !c.suspended && (c.platform === 'any' || enabled.includes(c.platform))
         && c.state !== null && c.state.state !== 0 && c.state.due < end).length;
-      return { node, concept, m, cards, tb, seen: reviewedCard || labDone || tb !== undefined, due };
+      return { node, concept, m, cards, tb, ladder, seen: reviewedCard || labDone || tb !== undefined, due };
     }));
 
     const health = computeHealth(per.map((p) => ({
@@ -94,7 +104,7 @@ async function computeMap(now: number): Promise<void> {
 
     map.rows = per.map((p): MapRow => ({
       id: p.node.id, title: p.concept.title, domain: p.node.domain, stage: p.node.stage, nodeType: p.node.node_type,
-      health: health.nodes[p.node.id]!, M: p.m.M, due: p.due,
+      health: health.nodes[p.node.id]!, M: p.m.M, R: p.m.R, L: p.m.L, T: p.m.T, ladder: p.ladder, due: p.due,
       prereqs: p.concept.prerequisites.filter((q) => q in titleOf).map((q) => {
         const l = linkOf[`${q}>${p.node.id}`];
         return { id: q, title: titleOf[q]!, health: l?.health ?? 'unseen', H: l?.H ?? null };
@@ -111,7 +121,22 @@ async function computeMap(now: number): Promise<void> {
       deps: Object.fromEntries(per.map((p) => [p.node.id, p.concept.prerequisites])),
       links: health.links.map((l) => ({ from: l.from, to: l.to, H: l.H })),
       nodes: per.map((p) => ({ id: p.node.id, M: p.m.M, everHealthy: !!ever[p.node.id] })),
-    }, now);
+    }, now, {
+      // Incidents and fix estimates (MAP-04b to MAP-04f).
+      stage: Object.fromEntries(per.map((p) => [p.node.id, p.node.stage])),
+      Rseen: Object.fromEntries(per.map((p) => [p.node.id, p.m.Rseen])),
+      estimate: {
+        weights: { ...settings.weights },
+        concepts: Object.fromEntries(per.map((p) => [p.node.id, {
+          L: p.m.L, T: p.m.T,
+          cards: p.cards.filter((c) => !c.suspended && (c.platform === 'any' || enabled.includes(c.platform))).map((c) => ({
+            R: c.state ? retrievability(c.state, now) : 0,
+            seen: c.state !== null && c.state.lastReview !== null,
+            due: c.state !== null && c.state.state !== 0 && c.state.due < end,
+          })),
+        }])),
+      },
+    });
 
     source = {
       now, labRuns, labConcepts, weights: { ...settings.weights }, enabledPlatforms: [...enabled],

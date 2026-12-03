@@ -120,6 +120,10 @@ Format: EARS style (“When X, the system shall Y”). Priority tags: **[MVP]** 
 - **SCR-06c [V1]** Blueprint readiness shall show retention beside it, never merged into it.
 - **SCR-07 [V1]** On the first app load of a study day, the system shall store one mastery snapshot per concept. Missed days are not backfilled.
 - **SCR-08 [V1]** The dashboard shall show a retention trend from the daily snapshots.
+- **SCR-09a [V1]** Teach-back shall re-queue on the ladder in `scoring.md`: 1, 7, 30, and 90 days from the latest teach-back. A score of 0.6 or more moves one step up, a score below 0.6 resets to step 1, and the step stays at 90 once reached.
+- **SCR-09b [V1]** A teach-back shall be due when its ladder date has passed. A concept never taught back is not due. The status strip shall show the count of due teach-backs.
+- **SCR-10a [V1]** After a teach-back is saved, the result shall show key points hit over total, misconceptions ticked, and the score to 2 decimals.
+- **SCR-10b [V1]** When a concept’s latest teach-back ticked a misconception, the concept shall carry a misconception mark in the scene and in the list, with a text label in the list, until a later teach-back ticks none.
 
 ## Study plans (PLN)
 
@@ -138,15 +142,29 @@ Format: EARS style (“When X, the system shall Y”). Priority tags: **[MVP]** 
 - **MAP-01 [MVP]** The 3D view shall render concepts and prerequisites with the health states in `visual-identity.md`.
 - **MAP-02 [MVP]** The 2D list or table view shall expose the same data as the 3D view, including health, mastery, and due counts.
 - **MAP-03 [MVP]** The map shall support three zoom levels: all domains, one domain, one concept.
-- **MAP-04a [MVP]** When a link or node meets the raise conditions in `scoring.md`, the system shall raise an outage, and it shall clear the outage on the clear conditions there.
-- **MAP-04b [MVP]** An Outages panel shall list active outages sorted by blast radius.
-- **MAP-04c [MVP]** Each outage shall offer the fix paths in `scoring.md`: review the concept’s due cards, run its lab, or redo its teach-back.
+- **MAP-04a [MVP]** When a link or node meets the raise conditions in `scoring.md`, the system shall raise an outage, and it shall clear the outage on the clear conditions there, including the passing-review rule (CL-084).
+- **MAP-04b [MVP]** An Outages panel shall list active incidents (`scoring.md`) sorted by incident blast radius, each with its member outages (CL-083).
+- **MAP-04c [MVP]** Each incident shall offer the fix paths in `scoring.md` per cause, in fix order: review the concept’s due cards, run its lab, or redo its teach-back.
+- **MAP-04d [V1]** Each incident shall show its roots, opened time, time open, and state (Open or Working).
+- **MAP-04e [V1]** The Outages panel shall show a log of cleared outages, newest first, with raised time, cleared time, and time open, read from the `outages` table.
+- **MAP-04f [V1]** For each incident root, the Outages panel shall show an estimate, labeled as one: how many member outages would meet their clear condition if every due card of the root were reviewed now and rated Hard or better. The estimate shall be a pure function in `src/core` and shall write nothing.
+- **MAP-04g [V1]** When the last outage of an incident clears, the system shall raise a map event (MAP-13, A11Y-05) naming the root, the outage count, and the time open.
 - **MAP-05 [MVP]** three.js and the scene code shall ship in a separate chunk that is requested only after the 2D view has rendered.
 - **MAP-07 [MVP]** The 3D view shall show each concept node's type as a mesh shape, taken from its domain's `default_node_type`.
 - **MAP-08 [MVP]** When the user hovers or keyboard-focuses a concept, in the scene or in the list, the system shall highlight its transitive prerequisites and its transitive dependents (blast radius) and dim every other node and link, in the scene and in the list. Highlight and dim transitions shall be stepped: 3 steps at 4 steps per second, no easing. Under reduced motion the change is instant.
-- **MAP-09 [MVP]** When a review is stored, the system shall send a packet from the reviewed concept along each link to its dependents, hop by hop through its transitive dependents, at 4 steps per hop and 4 steps per second. Each dependent's displayed health, in the scene and in the list, shall update when its packet arrives. Under reduced motion no packet is drawn and every state changes at once.
+- **MAP-09a [MVP]** When a review is stored, the system shall send a packet from the reviewed concept along each link to its dependents, hop by hop through its transitive dependents, at 4 steps per hop and 4 steps per second. Each dependent's displayed health, in the scene and in the list, shall update when its packet arrives. Under reduced motion no packet is drawn and every state changes at once.
+- **MAP-09b [V1]** When a lab run completes, the system shall send packets as in MAP-09a from each concept in the lab’s `concepts` list. A concept reachable from two sources is released on its shortest hop.
+- **MAP-09c [V1]** When a teach-back is stored, the system shall send packets as in MAP-09a from its concept.
+- **MAP-09d [V1]** An event raised while the scene is not shown shall play the next time the Grid or Review scene is shown in the same session. Lab completion and a saved teach-back shall offer a link to the Grid.
 - **MAP-10 [MVP]** A forecast scrubber from 0 to 90 days shall show projected health, mastery, and active outage count at now plus N days, assuming no further reviews, labs, or teach-backs. The projection shall be a pure function in `src/core` and shall write nothing to the database. The scrubber label shall show the projected date and the projected outage count. At 0 days the projection equals the current state.
 - **MAP-11 [MVP]** The scene shall be the primary surface: a full-bleed canvas behind the Grid and the Review queue, framed so the graph fills the area not covered by windows. The concept list, outages, and filters shall live in window frames (STY-08) over it. At a viewport width under 900 px the list is the default view, the scene is opened by a toggle, and the scene chunk is not requested until then. Nodes read as objects: 2 px-equivalent ink outline, flat fill, hatch for Aging and Locked, solid vermilion with an X for Down.
+- **MAP-12a [V1]** Selecting a concept, in the scene or the list, shall open a node console window showing its health state with its mark, M, the R, L, and T components each as a number or `none` when the concept lacks it, due count, blast radius, the active outages that involve it, and its teach-back ladder step and next date.
+- **MAP-12b [V1]** The node console shall offer: review the concept’s due cards with the count, each lab whose `concepts` list includes it, teach-back when it has a rubric, and the concept page.
+- **MAP-12c [V1]** Enter on a focused row shall open the node console, and Escape shall close it and return focus to the row. Double-click on a row and the console’s concept link open the concept page.
+- **MAP-13a [V1]** When a concept’s displayed health state changes on a map event, the scene and the list shall show a stamp naming the old and new state and the M change to 2 decimals (`AGING > HEALTHY +0.14`), stamped in 2 steps at 4 steps per second and kept until the next map event or until the user leaves the view. Under reduced motion it appears without steps.
+- **MAP-13b [V1]** When an outage clears, its spark shall be replaced by a CLEARED sticker with its time open (raised to cleared) in d, h, and min, kept until the user leaves the view.
+- **MAP-13c [V1]** On packet arrival, the node’s ring ornament shall step out one ring for one step. None at Plain or under reduced motion.
+- **MAP-14 [V1]** The Outages view shall show the scene. Selecting an incident shall highlight its concepts as MAP-08 does and fit the camera to them; this is user input under the no-drift rule. The Grid’s outage window shall list incidents the same way.
 - **MAP-06 [V1]** The 3D view shall render 300 nodes with a 95th-percentile frame time of 16.7 ms or less on the target machine named in `design.md`.
 - **STY-01 [MVP]** The system shall provide the intensity dial (0 Plain, 1 Print, 2 Static), defaulting to 1 Print.
 - **STY-02 [MVP]** The system shall provide a plain-labels toggle that swaps themed names for plain ones.
@@ -155,16 +173,17 @@ Format: EARS style (“When X, the system shall Y”). Priority tags: **[MVP]** 
 - **STY-04a [MVP]** The default theme shall be light, using the color tokens in `visual-identity.md`.
 - **STY-04b [MVP]** No color token may have a hue from 75 to 165 degrees with saturation above 15 percent.
 - **STY-05 [MVP]** A style lint shall fail the build on gradient functions, blur in `box-shadow`, `text-shadow`, or `filter`, and `backdrop-filter` in app CSS, and on any `<style>` block in a `.svelte` file (all app CSS lives in `src/styles/`).
-- **STY-06a [MVP]** Ticker and band elements shall show live values only (due, outages, blast radius, streak).
+- **STY-06a [MVP]** Ticker and band elements shall show live values only (due, outages, blast radius, streak, teach-backs due) and, from V1, the last 5 map events, each as time, kind, target, and new state (CL-082).
 - **STY-06b [MVP]** Ticker and band elements shall pause on hover and on focus.
 - **STY-06c [MVP]** Under reduced motion, ticker and band elements shall render static.
 - **STY-07 [MVP]** Every control (nav links, buttons, selects, inputs, checkboxes, range inputs, tables, links) shall be styled from the tokens in `visual-identity.md`, with no browser-default appearance: 2 px ink outline, token fill, token font, cobalt focus ring. A Playwright check on computed styles and screenshots verifies it.
 - **STY-08 [MVP]** Panels shall be retro window frames: 2 px ink outline, a title bar with a label and three square buttons, a hard offset shadow from Print up, and a flat fill. The first button collapses and expands the window body and has an accessible name and `aria-expanded`; the other two are inert ornaments hidden from assistive technology in the MVP. Dragging is V1.
-- **STY-09 [MVP]** When a status readout value changes, its digits shall flip in 3 steps at 4 steps per second. Flips run only at Static and never under reduced motion; at Plain and Print the value changes at once.
+- **STY-09 [MVP]** When a status readout value or a node console value (MAP-12a) changes, its digits shall flip in 3 steps at 4 steps per second. Flips run only at Static and never under reduced motion; at Plain and Print the value changes at once.
 - **A11Y-01 [MVP]** Each action in the 3D action list in `design.md` shall have a 2D equivalent that works by keyboard alone and has an accessible name.
 - **A11Y-02 [MVP]** When the OS prefers reduced motion, the system shall disable flicker, glitch, jitter, scrolling tickers, the Aging blink, the Down shake, and packet animation, replacing them with static state indicators.
 - **A11Y-03 [MVP]** No element shall flash more than three times per second.
 - **A11Y-04 [MVP]** Health shall never be conveyed by color alone.
+- **A11Y-05 [V1]** Each map event (health state change, outage raise, outage clear, incident clear) shall be announced in one polite live region as one line of facts, such as `Link subnetting > routing cleared after 2 d 4 h`.
 
 ## Voice and information design (VOX)
 
@@ -178,7 +197,7 @@ Format: EARS style (“When X, the system shall Y”). Priority tags: **[MVP]** 
 - **VOX-05c [MVP]** The copy lint shall not apply to simulator output.
 - **VOX-06 [MVP]** A string of kind instruction or error shall have identical themed and plain variants. A strings-file test shall enforce it.
 - **VOX-07 [MVP]** Map emphasis shall rise in this order: Healthy, Locked, Unseen, Aging, Down, in outage. Healthy items render as an outline only and stay still.
-- **VOX-08 [MVP]** Every status readout (due, outages, blast radius, streak, next due, mastery) shall show a number with a unit, or a timestamp. A health state name may accompany the number but never replace it.
+- **VOX-08 [MVP]** Every status readout (due, outages, blast radius, streak, teach-backs due, next due, mastery) shall show a number with a unit, or a timestamp. A health state name may accompany the number but never replace it.
 - **VOX-09 [V1]** A content style check shall warn, without failing, on phrases from a configurable warn-list in authored content.
 
 ## Data (DAT) and quality (NFR)
