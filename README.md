@@ -8,7 +8,7 @@ A networking and Linux learning site. Static, local-first, built with Vite, Type
 2. Open the folder in Claude Code. `CLAUDE.md` loads automatically.
 3. Paste `prompts/00-clarify.md` as your first message. Answer or approve, then move to the next prompt.
 
-Using Claude Projects instead of Claude Code: put `CLAUDE.md` in the project instructions, and upload `specs/` and `prompts/` as project knowledge. `NULL-ROUTE-all-in-one.md` is the same material in one file.
+Using Claude Projects instead of Claude Code: put `CLAUDE.md` in the project instructions, and upload `specs/` and `prompts/` as project knowledge.
 
 ## Phases
 
@@ -33,7 +33,6 @@ Using Claude Projects instead of Claude Code: put `CLAUDE.md` in the project ins
 | `prompts/` | One prompt per step |
 | `content/` | Your curriculum. The agent never writes here |
 | `fixtures/` | Sample content for the vertical slice, marked as fixture |
-| `plans/` | Exported study plans |
 
 ## Deploy
 
